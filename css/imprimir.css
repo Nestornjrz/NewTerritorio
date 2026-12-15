@@ -1,0 +1,176 @@
+/* Página para imprimir las tarjetas de territorio: dos por hoja A4.
+   Las medidas van en milímetros también en pantalla, así el mapa no cambia de tamaño al imprimir. */
+
+:root {
+  --primary: #1f5f8b;
+  --text: #1c2630;
+  --muted: #5f6b76;
+  --line: #dde3e8;
+  --contorno: #c2410c;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: #e9edf0;
+}
+
+/* ---------- Barra (solo en pantalla) ---------- */
+
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  padding: 10px 14px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+.barra-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.barra h1 { flex: 1; margin: 0; font-size: 1.2rem; color: var(--primary); }
+.barra label { font-weight: 600; }
+.barra input {
+  flex: 1;
+  min-width: 160px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+}
+.estado { margin: 0 0 4px; font-weight: 600; }
+.nota { margin: 0; color: var(--muted); font-size: 0.85rem; }
+
+.btn {
+  min-height: 40px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+.btn-outline { background: #fff; color: var(--primary); }
+
+/* ---------- Tarjetas ---------- */
+
+.tarjetas {
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.tarjeta {
+  width: 194mm;
+  height: 134mm;
+  margin: 0 auto 6mm;
+  padding: 4mm;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5mm;
+  background: #fff;
+  border: 0.4mm solid #333;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  break-inside: avoid;
+}
+
+.cabecera { display: flex; align-items: stretch; gap: 4mm; height: 21mm; }
+
+.numero {
+  width: 30mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0.5mm solid var(--text);
+  border-radius: 2mm;
+}
+.numero span { font-size: 2.6mm; text-transform: uppercase; letter-spacing: 0.3mm; }
+.numero strong { font-size: 11mm; line-height: 1; }
+
+.titulos { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.8mm; }
+.titulos strong { font-size: 5.5mm; }
+.titulos span { font-size: 3.2mm; color: var(--muted); }
+
+.qr { width: 21mm; display: flex; flex-direction: column; align-items: center; }
+.qr svg { width: 17mm; height: 17mm; }
+.qr span { font-size: 2.2mm; color: var(--muted); white-space: nowrap; }
+
+.mapa {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border: 0.3mm solid #666;
+  background: #f2efe9;
+}
+.mapa .leaflet-control-attribution { font-size: 2.2mm; }
+.mapa .leaflet-control-scale-line { font-size: 2.4mm; border-color: #333; }
+
+.norte {
+  position: absolute;
+  top: 2.5mm;
+  right: 2.5mm;
+  z-index: 800;
+  width: 9mm;
+  height: 11mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 0.5mm;
+  border-radius: 1.5mm;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 3.2mm;
+  font-weight: 700;
+  line-height: 1;
+}
+.norte::after {
+  content: "";
+  margin-top: 0.6mm;
+  border-left: 2mm solid transparent;
+  border-right: 2mm solid transparent;
+  border-bottom: 5mm solid var(--text);
+}
+
+.leaflet-tooltip.vecino {
+  padding: 0 1.2mm;
+  border: 0;
+  border-radius: 1.5mm;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: none;
+  color: #444;
+  font-size: 3mm;
+  font-weight: 700;
+}
+.leaflet-tooltip.vecino::before { display: none; }
+
+.pie { display: flex; justify-content: space-between; gap: 4mm; font-size: 2.4mm; color: var(--muted); }
+
+.vacio { text-align: center; color: var(--muted); }
+
+/* ---------- Impresión ---------- */
+
+@page { size: A4 portrait; margin: 10mm 8mm; }
+
+@media print {
+  body { background: #fff; }
+  .barra { display: none; }
+  .tarjetas { padding: 0; overflow: visible; }
+  .tarjeta { margin: 0; box-shadow: none; }
+  /* Línea para cortar entre las dos tarjetas de cada hoja. */
+  .tarjeta { position: relative; }
+  .tarjeta:nth-child(odd) { margin-bottom: 5mm; }
+  .tarjeta:nth-child(even) { break-after: page; }
+  .tarjeta:nth-child(odd):not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: -6mm;
+    right: -6mm;
+    bottom: -2.9mm;
+    border-top: 0.3mm dashed #999;
+  }
+}

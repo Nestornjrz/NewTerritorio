@@ -15,11 +15,20 @@ Es una app aparte de [Ubicaciones de Territorio](https://github.com/Nestornjrz/u
 La barra de abajo tiene dos botones:
 
 - **Territorios** (la primera): el mapa con los 86 territorios y, debajo, la lista de números.
-  - Al tocar un territorio en el mapa o en la lista, se resalta en naranja y aparece su tarjeta con **Trabajar este territorio** y **Ver en Google Maps**.
+  - Al tocar un territorio en el mapa o en la lista, se resalta en naranja y aparece su tarjeta con **Trabajar este territorio**, **Ver en Google Maps** e **Imprimir tarjeta**.
   - **¿Dónde estoy?** usa el GPS, marca tu posición y elige el territorio donde estás.
   - El territorio que se está trabajando se ve en azul fuerte; la lista muestra cuántos lugares tiene guardados cada uno.
   - Si todavía no se eligió un territorio, la app siempre abre aquí.
 - **No en casa:** las ubicaciones del territorio elegido, con su lista, mapa y ajustes.
+
+### Tarjetas para imprimir
+
+En la tarjeta de un territorio, **Imprimir tarjeta** abre la página [imprimir.html](imprimir.html) con ese territorio. Debajo de la lista, **Imprimir tarjetas de territorio** la abre con los 86. Arriba de la página se pueden elegir otros: `5`, `12-20`, `3, 7, 40-45`; vacío son todos.
+
+Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno del territorio en naranja, los territorios vecinos con su número, el norte, una escala y un código QR que abre el territorio en Google My Maps. Van dos por hoja A4, con una línea de puntos para cortar. En el celular conviene elegir **Guardar como PDF**.
+
+- Hay que esperar a que diga **Listas para imprimir**: los mapas se cargan de a tres. Con los 86 tarda un rato y necesita internet; los mapas que ya se vieron quedan guardados en el celular.
+- La fecha del contorno es la de la última vez que se corrió `tools/actualizar-perimetros.mjs`.
 
 ### Contornos de los territorios
 

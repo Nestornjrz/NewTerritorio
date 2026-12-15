@@ -1,7 +1,7 @@
 // Sección "Territorios" (la primera de la app) y barra inferior para cambiar entre secciones.
 // Se elige el territorio en el mapa, en la grilla o con el GPS, y desde ahí se va a trabajarlo.
 import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, titulo, numeroCorto, mapsUrl } from './territorios-data.js';
-import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde } from './perimetros.js';
+import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde, centro } from './perimetros.js';
 import { fondoMapa, locateControl } from './map.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -82,13 +82,13 @@ function renderElegido() {
     n ? `${n} ${n === 1 ? 'lugar guardado' : 'lugares guardados'}` : 'Sin lugares guardados',
     esActual ? 'lo estás trabajando' : '',
   ].filter(Boolean).join(' · ');
-  const centro = PERIMETROS[elegido] ? L.polygon(PERIMETROS[elegido]).getBounds().getCenter() : null;
   caja.innerHTML = `
     <div class="terr-sel-head"><strong>${titulo(elegido)}</strong><span>${datos}</span></div>
     ${t?.cedido ? '<p class="terr-cedido">Territorio cedido</p>' : ''}
     <div class="terr-sel-acciones">
       ${t?.cedido ? '' : `<button class="btn btn-wide" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir con este territorio' : 'Trabajar este territorio'}</button>`}
-      <a class="btn btn-outline btn-wide" href="${mapsUrl(centro ? [centro.lat, centro.lng] : null, 18)}" target="_blank" rel="noopener">Ver en Google Maps</a>
+      <a class="btn btn-outline btn-wide" href="${mapsUrl(centro(elegido), 18)}" target="_blank" rel="noopener">Ver en Google Maps</a>
+      <a class="btn btn-outline btn-wide" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener">Imprimir tarjeta</a>
     </div>`;
 }
 

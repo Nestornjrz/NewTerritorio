@@ -39,3 +39,20 @@ export function titulo(n) {
 export function numeroCorto(n) {
   return String(n).padStart(2, '0');
 }
+
+// Qué territorios imprimir: "5, 12-20" → [5, 12, 13, …, 20]. Vacío o "todos" → los 86.
+// Lo que no es un número de territorio se ignora.
+export function leerRangos(texto) {
+  const limpio = String(texto || '').trim().toLowerCase().replace(/\s*-\s*/g, '-');
+  if (!limpio || limpio === 'todos' || limpio === 'todas') return TERRITORIOS.map((t) => t.n);
+  const nums = new Set();
+  for (const parte of limpio.split(/[\s,;]+/).filter(Boolean)) {
+    const m = parte.match(/^(\d+)(?:-(\d+))?$/);
+    if (!m) continue;
+    let a = Number(m[1]);
+    let b = Number(m[2] ?? m[1]);
+    if (a > b) [a, b] = [b, a];
+    for (let n = Math.max(1, a); n <= Math.min(CANTIDAD, b); n++) nums.add(n);
+  }
+  return [...nums].sort((x, y) => x - y);
+}

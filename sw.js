@@ -4,7 +4,7 @@
 
 // Las cachés empiezan con "nt-": la app anterior puede estar en el mismo sitio
 // (nestornjrz.github.io) y borra sus cachés viejas por nombre; así no se pisan.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const SHELL_CACHE = `nt-shell-${VERSION}`;
 const TILE_CACHE = 'nt-tiles-v1';
 const MAX_TILES = 3000;
@@ -13,6 +13,9 @@ const SHARE_INBOX = 'nt-share-inbox';
 const SHELL = [
   './',
   './index.html',
+  './imprimir.html',
+  './css/imprimir.css',
+  './js/imprimir.js',
   './manifest.webmanifest',
   './css/app.css',
   './js/app.js',
@@ -73,8 +76,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   if (req.mode === 'navigate') {
+    // La página para imprimir las tarjetas es aparte; cualquier otra dirección abre la app.
+    const pagina = url.pathname.endsWith('/imprimir.html') ? './imprimir.html' : './index.html';
     event.respondWith(
-      caches.match('./index.html', { cacheName: SHELL_CACHE }).then((r) => r || fetch(req)),
+      caches.match(pagina, { cacheName: SHELL_CACHE }).then((r) => r || fetch(req)),
     );
     return;
   }

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tarjetas de territorio · Territorio Nuevo</title>
+  <meta name="theme-color" content="#1f5f8b">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/imprimir.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="vendor/qrcode/qrcode.js" defer></script>
+  <script type="module" src="js/imprimir.js"></script>
+</head>
+<body>
+  <header class="barra">
+    <div class="barra-fila">
+      <h1>Tarjetas de territorio</h1>
+      <button id="imprimirBtn" class="btn" type="button" disabled>Imprimir</button>
+    </div>
+    <form id="elegirForm" class="barra-fila">
+      <label for="cuales">Territorios</label>
+      <input id="cuales" type="text" inputmode="text" autocomplete="off" placeholder="Ej.: 5, 12-20 (vacío = todos)">
+      <button class="btn btn-outline" type="submit">Mostrar</button>
+    </form>
+    <p id="estado" class="estado" role="status"></p>
+    <p class="nota">Dos tarjetas por hoja A4: corta por la línea de puntos. En el celular, elige <strong>Guardar como PDF</strong> para imprimirlas después. Espera a que carguen todos los mapas antes de imprimir.</p>
+  </header>
+  <main id="tarjetas" class="tarjetas"></main>
+</body>
+</html>
