@@ -58,7 +58,7 @@ Las calles y pasillos que no están en OpenStreetMap se dibujan en el mismo mapa
 1. En el mapa (en modo edición), **Agregar capa** y cambiarle el nombre a **Calles que faltan**.
 2. Con esa capa elegida, **Dibujar una línea → Agregar línea o forma** y hacer clic a lo largo de la calle; doble clic para terminar.
 3. Empezar y terminar la línea **en el medio de la calle** con la que se cruza. Si queda corta (hasta 25 m) se alarga sola hasta la calle; si se pasa un poco, se corta.
-4. Nombre de la línea (opcional): si es una calle con nombre, ponerlo y sale en la tarjeta. Si es un pasillo, ponerle «Pasillo» y corta como un pasillo (más angosto). «Línea 1», «Sin título», etc. se toman como calle sin nombre.
+4. Nombre de la línea (opcional): si es una calle con nombre, ponerlo y sale en la tarjeta. Si es un pasillo, ponerle «Pasillo» y corta como un pasillo (más angosto). «Línea 1», «Sin título», etc. se toman como calle sin nombre. Si no es calle sino el límite entre dos manzanas (un terreno, un muro: las líneas negras o punteadas de las tarjetas viejas), ponerle «Límite»: divide las manzanas sin ocupar lugar y en la tarjeta sale como una línea negra fina.
 
 La herramienta baja el mapa cada vez (tiene que seguir siendo público) y solo lee la capa cuyo nombre empieza con «Calles que faltan»; las demás capas no cambian las manzanas. Después se vuelve a calcular el territorio con `--prueba` para revisarlo.
 

@@ -14,7 +14,9 @@
 # Calles que faltan: OpenStreetMap no tiene todas las calles ni los pasillos. Las que falten se
 # dibujan como líneas en la capa «Calles que faltan» del mapa de My Maps de los territorios; esta
 # herramienta las baja y corta las manzanas también con ellas. Si el nombre de la línea dice
-# «pasillo», corta como un pasillo (más angosto); si tiene un nombre propio, sale en la tarjeta.
+# «pasillo», corta como un pasillo (más angosto); si dice «límite», divide manzanas sin ser calle
+# (límite de terreno: en la tarjeta es una línea negra fina, como en las tarjetas viejas); si tiene
+# un nombre propio, sale en la tarjeta.
 # Después de publicar: corre las pruebas (node --test tests/*.test.mjs), sube VERSION en sw.js y publica.
 import json, math, re, sys, statistics, time, urllib.parse, urllib.request
 from datetime import date
@@ -103,7 +105,14 @@ CRUCES = [Point(a_m(*p)) for p, n in cuenta_nodos.items() if n >= 2]
 
 # ---------- Calles que faltan (capa de My Maps) ----------
 CAPA_FALTAN = 'calles que faltan'
-NOMBRE_GENERICO = re.compile(r'^(linea|line|sin titulo|untitled|calle|pasillo)?\s*\d*$')
+NOMBRE_GENERICO = re.compile(r'^(linea|line|sin titulo|untitled|calle|pasillo|limite)?\s*\d*$')
+# Medio ancho del corte de un límite de terreno (no es calle: apenas separa las manzanas).
+ANCHO_LIMITE = 0.5
+
+def tipo_de(nombre):
+    if 'limite' in nombre:
+        return 'limite'
+    return 'pasillo' if 'pasillo' in nombre else 'faltante'
 
 def sin_acentos(texto):
     import unicodedata
@@ -176,10 +185,11 @@ def ajustar_puntas(linea, otras):
 nuevas = []
 for nombre, pts in lineas_que_faltan():
     n = sin_acentos(nombre)
+    tipo = tipo_de(n)
     nuevas.append({'linea': LineString([a_m(*p) for p in pts]),
-                   'hw': 3 if 'pasillo' in n else ANCHO['residential'],
-                   'nombre': None if NOMBRE_GENERICO.match(n) else nombre,
-                   'tipo': 'pasillo' if 'pasillo' in n else 'faltante'})
+                   'hw': {'limite': ANCHO_LIMITE, 'pasillo': 3}.get(tipo, ANCHO['residential']),
+                   'nombre': None if tipo == 'limite' or NOMBRE_GENERICO.match(n) else nombre,
+                   'tipo': tipo})
 for i, c in enumerate(nuevas):
     otras = unary_union([o['linea'] for o in calles] + [o['linea'] for j, o in enumerate(nuevas) if j != i])
     c['linea'] = ajustar_puntas(c['linea'], otras)
@@ -188,7 +198,8 @@ for i, c in enumerate(nuevas):
     cruce = c['linea'].intersection(otras)
     CRUCES += [g for g in getattr(cruce, 'geoms', [cruce]) if g.geom_type == 'Point']
 calles += nuevas
-print(f'Calles que faltan (My Maps): {len(nuevas)} líneas')
+n_lim = sum(c['tipo'] == 'limite' for c in nuevas)
+print(f'Calles que faltan (My Maps): {len(nuevas)} líneas' + (f' ({n_lim} límites)' if n_lim else ''))
 CRUCES_U = unary_union(CRUCES)
 
 # ---------- Manzanas ----------
@@ -326,7 +337,8 @@ def tarjeta(t, orden, todas_esq):
     add(f'<text x="{1965 - 60 - 170 * 0.5 * len(str(int(t)).zfill(2))}" y="150" text-anchor="end" font-family="Times New Roman, serif" font-size="50">Terr. núm.</text>')
 
     add('<g clip-path="url(#clip)">')
-    en_vista = [c for c in calles if c['linea'].intersects(vista)]
+    en_vista = [c for c in calles if c['linea'].intersects(vista) and c['tipo'] != 'limite']
+    limites = [c for c in calles if c['tipo'] == 'limite' and c['linea'].intersects(vista)]
     # Calles: doble línea (borde negro y centro blanco).
     for c in en_vista:
         add(f'<path d="{d_linea(c["linea"])}" fill="none" stroke="#222" stroke-width="{fmt(2 * c["hw"] * s + 3)}" stroke-linejoin="round"/>')
@@ -341,6 +353,11 @@ def tarjeta(t, orden, todas_esq):
         if not g.is_empty:
             add(f'<path d="{d_linea(g)}" fill="none" stroke="#222" stroke-width="7" stroke-linecap="butt"/>')
             add(f'<path d="{d_linea(g)}" fill="none" stroke="#fff" stroke-width="3.5"/>')
+    # Límites de terreno entre manzanas: una línea negra, como en las tarjetas viejas.
+    for c in limites:
+        g = c['linea'].intersection(terr)
+        if not g.is_empty:
+            add(f'<path d="{d_linea(g)}" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>')
     # Calles del borde: banda gris con línea blanca discontinua, como en las tarjetas anteriores.
     borde = terr.exterior.buffer(14)
     for c in en_vista:
