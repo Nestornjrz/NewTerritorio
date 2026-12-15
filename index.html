@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Territorio Nuevo · Los Manantiales</title>
+  <meta name="description" content="Los territorios nuevos de Los Manantiales: elige el territorio, guarda los «No en casa» mientras lo recorres, aun sin internet, y compártelos por WhatsApp.">
+  <meta name="theme-color" content="#1f5f8b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Terr. Nuevo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="vendor/leaflet/leaflet.js" defer></script>
+  <script src="vendor/qrcode/qrcode.js" defer></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body data-section="territorios">
+  <!-- ===== Sección "No en casa" ===== -->
+  <div id="sec-no-en-casa" class="section" hidden>
+  <header class="topbar">
+    <button id="territoryBtn" class="territory-btn" type="button" aria-haspopup="dialog">
+      <span class="territory-caption">Territorio</span>
+      <strong id="territoryLabel">—</strong>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <span id="offlineBadge" class="offline-badge" hidden>Sin conexión</span>
+    <button id="shareBtn" class="icon-btn" type="button" aria-label="Compartir territorio">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2"/></svg>
+    </button>
+  </header>
+
+  <!-- Modo de trabajo: cambia el estilo de toda la sección para que se sepa en qué modo se está -->
+  <div class="modo-bar" role="group" aria-label="Modo de trabajo">
+    <button class="modo-btn" type="button" data-modo="recorrer" aria-pressed="true">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+      Recorrer territorio
+    </button>
+    <button class="modo-btn" type="button" data-modo="visitar" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      Visitar No en casa
+    </button>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-view="list" aria-selected="true">Lista</button>
+    <button class="tab" role="tab" data-view="map" aria-selected="false">Mapa</button>
+    <button class="tab" role="tab" data-view="settings" aria-selected="false">Ajustes</button>
+  </nav>
+
+  <!-- Modo "Recorrer territorio": lo registrado hoy, o todo el territorio -->
+  <div id="hoyBar" class="hoy-bar" hidden>
+    <div class="hoy-bar-text"><span id="hoyBarText"></span><span id="hoyBarSub" class="hoy-bar-sub"></span></div>
+    <button id="verTodoBtn" class="link-btn" type="button">Ver todo el territorio</button>
+  </div>
+
+  <div id="filterBar" class="filter-bar" role="toolbar" aria-label="Filtrar por etiqueta"></div>
+
+  <!-- Modo "Visitar": avance del día -->
+  <div id="visitBar" class="visit-bar" hidden>
+    <div class="visit-bar-text"><span id="visitBarText"></span><span id="visitBarSub" class="visit-bar-sub"></span></div>
+    <div class="visit-bar-track"><div id="visitBarFill" class="visit-bar-fill"></div></div>
+  </div>
+
+  <main>
+    <section id="view-list" class="view" aria-label="Lista de ubicaciones">
+      <p id="listSummary" class="list-summary"></p>
+      <ul id="placeList" class="place-list"></ul>
+      <div id="emptyState" class="empty" hidden>
+        <p id="emptyTitle" class="empty-title">Todavía no hay ubicaciones aquí</p>
+        <p id="emptyText">Toca <strong>Guardar ubicación</strong> cuando estés frente a la casa.</p>
+      </div>
+    </section>
+
+    <section id="view-map" class="view" aria-label="Mapa" hidden>
+      <div id="map"></div>
+      <p class="map-hint">El mapa necesita internet la primera vez. Las zonas que ya viste quedan guardadas para usarlas sin conexión. La vista satelital solo funciona con internet.</p>
+    </section>
+
+    <section id="view-settings" class="view settings" aria-label="Ajustes" hidden>
+      <div class="card">
+        <h2>Tu nombre</h2>
+        <p class="muted">Aparece en cada ubicación que registres y al compartir.</p>
+        <form id="nameForm" class="row">
+          <input id="nameInput" type="text" maxlength="60" autocomplete="name" placeholder="Ej.: Juan Pérez" required>
+          <button class="btn" type="submit">Guardar</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Etiquetas</h2>
+        <ul id="tagList" class="tag-admin"></ul>
+        <button id="addTagSettingsBtn" class="btn btn-outline" type="button">+ Nueva etiqueta</button>
+      </div>
+
+      <div class="card">
+        <h2>Recibir ubicaciones</h2>
+        <p class="muted">Las ubicaciones que te envíen se suman a las tuyas.</p>
+        <p class="muted"><strong>Android:</strong> en WhatsApp mantén presionado el archivo, toca <strong>Compartir</strong> y elige <strong>Territorio</strong>.</p>
+        <p class="muted"><strong>iPhone:</strong> en WhatsApp abre el archivo, toca Compartir → <strong>Guardar en Archivos</strong>, y luego impórtalo aquí.</p>
+        <label class="btn btn-outline file-btn">
+          Importar archivo
+          <input id="importInput" type="file" accept=".txt,.json,text/plain,application/json" hidden>
+        </label>
+      </div>
+
+      <div class="card">
+        <h2>Respaldo</h2>
+        <p class="muted">Guarda una copia de todos los territorios. Útil antes de cambiar de celular o borrar datos del navegador.</p>
+        <button id="backupBtn" class="btn btn-outline" type="button">Crear respaldo</button>
+      </div>
+
+      <div class="card">
+        <h2>Exportar para Excel o Power BI</h2>
+        <p class="muted">Crea un archivo CSV con todos los territorios: una fila por lugar y una columna Sí/No por cada etiqueta. Envíatelo por WhatsApp, correo o Drive para abrirlo en la computadora.</p>
+        <button id="csvBtn" class="btn btn-outline" type="button">Exportar CSV</button>
+      </div>
+
+      <div class="card">
+        <h2>Compartir la aplicación</h2>
+        <p class="muted">Envía el enlace de la app con las instrucciones para instalarla.</p>
+        <div class="row share-app">
+          <a id="shareAppWhatsapp" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">WhatsApp</a>
+          <button id="shareAppOtherBtn" class="btn btn-outline" type="button">Otras apps</button>
+        </div>
+        <button id="qrBtn" class="btn btn-outline btn-wide qr-open" type="button">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+          Mostrar código QR
+        </button>
+      </div>
+
+      <div class="card">
+        <h2>Ronda del territorio</h2>
+        <p class="muted">La cierra el encargado cuando el territorio se terminó de trabajar. Los «No en casa» que siguen pendientes pasan al historial y ya no aparecen para visitar. Si en la ronda nueva se vuelve a marcar la misma casa, su historial continúa.</p>
+        <p id="rondaInfo" class="muted small"></p>
+        <button id="cerrarRondaBtn" class="btn btn-outline" type="button">Cerrar la ronda</button>
+      </div>
+
+      <div class="card">
+        <h2>Casas repetidas</h2>
+        <p class="muted">Dos «No en casa» muy cerca pueden ser la misma casa marcada por dos hermanos. Revísalas y únelas para que quede un solo historial de visitas.</p>
+        <button id="dupBtn" class="btn btn-outline" type="button">Revisar</button>
+      </div>
+
+      <div class="card">
+        <h2>Territorio actual</h2>
+        <p class="muted">Cuando ya entregaste la información, puedes borrar el territorio de este celular.</p>
+        <button id="deleteTerritoryBtn" class="btn btn-danger" type="button">Borrar territorio</button>
+      </div>
+
+      <div id="installCard" class="card" hidden>
+        <h2>Instalar la app</h2>
+        <p id="installText" class="muted"></p>
+        <button id="installBtn" class="btn" type="button" hidden>Instalar</button>
+      </div>
+
+      <p class="muted center small" id="storageInfo"></p>
+    </section>
+  </main>
+
+  <button id="addBtn" class="fab" type="button">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>
+    <span class="fab-text">Guardar ubicación</span>
+  </button>
+  </div>
+
+  <!-- ===== Sección "Territorios" ===== -->
+  <div id="sec-territorios" class="section">
+    <header class="topbar">
+      <h1 class="topbar-title">Territorios</h1>
+    </header>
+    <main>
+      <section class="view terr-view" aria-label="Territorios">
+        <div id="terrMap" class="terr-map" aria-label="Mapa de los territorios"></div>
+        <div id="terrSel" class="terr-sel" aria-live="polite"></div>
+        <p id="terrResumen" class="list-summary"></p>
+        <div id="terrGrid" class="terr-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="updateBanner" class="banner" hidden>
+    <span>Hay una versión nueva de la app.</span>
+    <button id="updateBtn" class="btn btn-small" type="button">Actualizar</button>
+  </div>
+
+  <!-- Barra inferior -->
+  <nav class="tabbar" role="tablist" aria-label="Secciones">
+    <button class="tabbar-item" role="tab" type="button" data-section="territorios" aria-selected="true">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-shape" d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      Territorios
+    </button>
+    <button class="tabbar-item" role="tab" type="button" data-section="no-en-casa" aria-selected="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic-shape" d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      No en casa
+    </button>
+  </nav>
+
+  <!-- Nueva / editar ubicación -->
+  <dialog id="placeDialog" class="sheet">
+    <form id="placeForm" method="dialog">
+      <header class="sheet-head">
+        <h2 id="placeTitle">Nueva ubicación</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+      </header>
+      <div class="sheet-body">
+        <!-- Paso 2: etiqueta elegida, arriba -->
+        <div id="placeTagSummary" class="tag-summary" hidden>
+          <span id="formTagSummary" class="tags"></span>
+          <button id="changeTagsBtn" class="link-btn" type="button">Cambiar</button>
+        </div>
+        <!-- Al editar una casa con historial de visitas -->
+        <div id="placeVisitsRow" class="tag-summary visits-summary" hidden>
+          <span id="placeVisitsText"></span>
+          <button id="placeVisitsBtn" class="link-btn" type="button">Visitas</button>
+        </div>
+
+        <!-- El GPS empieza al abrir el formulario: mientras se elige la etiqueta ya va promediando -->
+        <div id="gpsStatus" class="gps-status" aria-live="polite">Buscando señal GPS…</div>
+
+        <!-- Paso 1: la etiqueta (obligatoria) -->
+        <section id="placeStepTag" class="place-step">
+          <p id="tagStepTitle" class="step-title">Elige la etiqueta</p>
+          <div id="formTags" class="tag-picker"></div>
+          <p id="tagLockHint" class="muted small" hidden>«No en casa» cambia con «Registrar visita».</p>
+          <button id="addTagFormBtn" class="tag-pick tag-pick-add" type="button">+ Nueva etiqueta</button>
+        </section>
+
+        <!-- Paso 2: ubicación, dirección y observaciones -->
+        <section id="placeStepLoc" class="place-step place-step-loc" hidden>
+          <div id="formMap" class="form-map"></div>
+          <label class="field">
+            <span>Dirección o referencia</span>
+            <input id="addressInput" type="text" maxlength="200" placeholder="Ej.: Calle 5 #120, portón azul" autocomplete="off">
+          </label>
+          <label class="field">
+            <span>Observaciones</span>
+            <textarea id="notesInput" rows="2" maxlength="1000" placeholder="Ej.: Volver el sábado por la tarde"></textarea>
+          </label>
+        </section>
+
+        <p id="placeMeta" class="muted small place-meta"></p>
+      </div>
+      <footer id="placeFoot" class="sheet-foot">
+        <button id="deletePlaceBtn" class="btn btn-danger-text" type="button" hidden>Eliminar</button>
+        <button id="savePlaceBtn" class="btn btn-wide" type="submit">Guardar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Registrar una visita a un "No en casa" -->
+  <dialog id="visitDialog" class="sheet">
+    <form id="visitForm" method="dialog">
+      <header class="sheet-head">
+        <h2 id="visitTitle">Registrar visita</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+      </header>
+      <div class="sheet-body">
+        <p id="visitPlace" class="visit-place"></p>
+        <div class="visit-links">
+          <a id="visitMapsLink" class="link-btn" href="#" target="_blank" rel="noopener">Cómo llegar</a>
+          <button id="visitEditBtn" class="link-btn" type="button">Editar la ubicación</button>
+        </div>
+        <p class="step-title">¿Cómo te fue?</p>
+        <div id="visitResults" class="visit-results">
+          <button type="button" class="result-btn" data-result="no-en-casa" style="--res:#d98b00">Sigue no en casa</button>
+          <button type="button" class="result-btn" data-result="atendio" style="--res:#546e7a">Atendió</button>
+          <button type="button" class="result-btn" data-result="quiere-estudio" style="--res:#2e7d32">Quiere estudio</button>
+        </div>
+        <label class="field">
+          <span>Comentario</span>
+          <textarea id="visitNotes" rows="2" maxlength="500" placeholder="Ej.: Atendió la hija, volver el sábado"></textarea>
+        </label>
+        <p id="visitHint" class="muted small"></p>
+        <p class="step-title">Historial</p>
+        <ol id="visitHistory" class="visit-history"></ol>
+      </div>
+      <footer class="sheet-foot">
+        <button id="saveVisitBtn" class="btn btn-wide" type="submit" disabled>Elige cómo te fue</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Al guardar una casa nueva cerca de una ya registrada -->
+  <dialog id="sameHouseDialog" class="sheet small-sheet">
+    <div class="sheet-head"><h2>Esta casa ya está registrada</h2></div>
+    <div class="sheet-body">
+      <p id="sameHouseIntro" class="muted small"></p>
+      <ul id="sameHouseList" class="same-list"></ul>
+    </div>
+    <footer class="sheet-foot sheet-foot-col">
+      <button id="sameHouseNo" class="btn btn-outline btn-wide" type="button">Es otra casa: guardar nueva</button>
+    </footer>
+  </dialog>
+
+  <!-- Casas repetidas -->
+  <dialog id="dupDialog" class="sheet">
+    <div class="sheet-head">
+      <h2 id="dupTitle">Casas repetidas</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="sheet-body">
+      <ul id="dupList" class="dup-list"></ul>
+    </div>
+  </dialog>
+
+  <!-- Elegir territorio -->
+  <dialog id="territoryDialog" class="sheet">
+    <div class="sheet-head">
+      <h2>Territorios</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p class="muted pick-hint">Toca el territorio que vas a trabajar. En la sección Territorios lo puedes buscar en el mapa.</p>
+      <div id="territoryGrid" class="terr-grid pick-grid"></div>
+      <div id="territoryOthers" hidden>
+        <h3 class="pick-title">Otros con lugares guardados</h3>
+        <ul id="territoryList" class="territory-list"></ul>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Bienvenida -->
+  <dialog id="welcomeDialog" class="sheet small-sheet">
+    <form id="welcomeForm" method="dialog">
+      <div class="sheet-head"><h2>Bienvenido</h2></div>
+      <div class="sheet-body">
+        <p class="muted">Estos datos se guardan solo en este celular.</p>
+        <label class="field">
+          <span>Tu nombre</span>
+          <input id="welcomeName" type="text" maxlength="60" autocomplete="name" placeholder="Ej.: Juan Pérez" required>
+        </label>
+        <div class="field">
+          <span id="welcomeTerritoryLabel">Territorio que vas a trabajar</span>
+          <div id="welcomeGrid" class="terr-grid pick-grid" role="group" aria-labelledby="welcomeTerritoryLabel"></div>
+        </div>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn btn-wide" type="submit">Empezar</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Nueva etiqueta -->
+  <dialog id="tagDialog" class="sheet small-sheet">
+    <form id="tagForm" method="dialog">
+      <div class="sheet-head">
+        <h2>Nueva etiqueta</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+      </div>
+      <div class="sheet-body">
+        <label class="field">
+          <span>Nombre</span>
+          <input id="tagNameInput" type="text" maxlength="40" placeholder="Ej.: Revisita" required>
+        </label>
+        <fieldset>
+          <legend>Color</legend>
+          <div id="tagColors" class="swatches"></div>
+        </fieldset>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn btn-wide" type="submit">Crear etiqueta</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Compartir -->
+  <dialog id="shareDialog" class="sheet">
+    <div class="sheet-head">
+      <h2>Compartir</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p id="shareSummary" class="share-summary"></p>
+      <a id="shareWhatsapp" class="btn btn-whatsapp btn-wide" href="#" target="_blank" rel="noopener">Enviar mensaje por WhatsApp</a>
+      <p class="muted small">Un mensaje fácil de leer, con un enlace de Google Maps por cada lugar.</p>
+      <button id="shareFileBtn" class="btn btn-outline btn-wide" type="button">Enviar archivo</button>
+      <p class="muted small">Lleva el territorio completo, con el historial de visitas, para combinarlo en otra app (por ejemplo, la del encargado de territorios). En Android: mantener presionado el archivo → Compartir → Terr. Nuevo.</p>
+      <button id="shareOtherBtn" class="btn btn-outline btn-wide" type="button">Otras apps o copiar texto</button>
+      <details class="preview">
+        <summary>Ver el mensaje</summary>
+        <pre id="sharePreview"></pre>
+      </details>
+    </div>
+  </dialog>
+
+  <!-- Código QR de la app -->
+  <dialog id="qrDialog" class="sheet small-sheet">
+    <div class="sheet-head">
+      <h2>Código QR de la app</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="sheet-body qr-body">
+      <p class="muted">Que lo escaneen con la cámara del celular para abrir la app e instalarla.</p>
+      <div id="qrBox" class="qr-box"></div>
+      <p id="qrUrl" class="qr-url"></p>
+      <button id="qrShareBtn" class="btn btn-outline btn-wide" type="button">Compartir imagen del QR</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

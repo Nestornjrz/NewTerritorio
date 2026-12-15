@@ -1,0 +1,41 @@
+// Datos de la sección "Territorios": los territorios nuevos de Los Manantiales.
+// Los contornos están en js/perimetros-data.js (salen del mapa de Google My Maps).
+// Para marcar o desmarcar un territorio cedido, cambia la lista CEDIDOS y publica.
+
+// Mapa de Google My Maps con la división nueva. De aquí salen los contornos.
+export const MAPA_ID = '18MYtisruoI3I8d7hBu72OA1J8UmKwGk';
+
+export const CANTIDAD = 86;
+
+export const CEDIDOS = [];
+
+// Enlace al mapa de Google My Maps, centrado en un punto si se da.
+export function mapsUrl(centro = null, zoom = 17) {
+  const base = `https://www.google.com/maps/d/u/0/viewer?mid=${MAPA_ID}`;
+  if (!centro) return base;
+  const [lat, lng] = centro;
+  return `${base}&ll=${lat.toFixed(6)}%2C${lng.toFixed(6)}&z=${zoom}`;
+}
+
+export const TERRITORIOS = Array.from({ length: CANTIDAD }, (_, i) => i + 1).map((n) => ({
+  n,
+  cedido: CEDIDOS.includes(n),
+}));
+
+// Territorios que se pueden elegir para guardar ubicaciones (los no cedidos),
+// como texto: así se guardan en cada ubicación.
+export const DISPONIBLES = TERRITORIOS.filter((t) => !t.cedido).map((t) => String(t.n));
+
+export function territorio(n) {
+  const num = Number(n);
+  return TERRITORIOS.find((t) => t.n === num) || null;
+}
+
+export function titulo(n) {
+  return `Territorio ${n}`;
+}
+
+// 01, 02… 86.
+export function numeroCorto(n) {
+  return String(n).padStart(2, '0');
+}

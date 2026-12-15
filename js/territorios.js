@@ -1,0 +1,275 @@
+// Sección "Territorios" (la primera de la app) y barra inferior para cambiar entre secciones.
+// Se elige el territorio en el mapa, en la grilla o con el GPS, y desde ahí se va a trabajarlo.
+import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, titulo, numeroCorto, mapsUrl } from './territorios-data.js';
+import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde } from './perimetros.js';
+import { fondoMapa, locateControl } from './map.js';
+
+const $ = (sel) => document.querySelector(sel);
+const SECCIONES = ['territorios', 'no-en-casa'];
+const CLAVE_SECCION = 'nt.seccion';
+
+const COLOR = '#1f5f8b';
+const COLOR_ELEGIDO = '#e07a10';
+const COLOR_CEDIDO = '#8a949c';
+
+/* ---------- Secciones (barra inferior) ---------- */
+
+let seccion = 'territorios';
+let alCambiar = () => {};
+// Lo que la sección necesita de "No en casa" (los pone app.js).
+let app = {
+  actual: () => '',            // territorio que se está trabajando
+  contar: () => new Map(),     // lugares guardados por territorio
+  elegir: () => {},            // empezar a trabajar un territorio
+  avisar: () => {},            // mensaje breve en pantalla
+};
+
+export function seccionActual() {
+  return seccion;
+}
+
+function seccionInicial() {
+  // Un archivo recibido desde WhatsApp se importa en "No en casa".
+  if (new URLSearchParams(location.search).has('compartido')) return 'no-en-casa';
+  const desdeEnlace = location.hash.slice(1);
+  if (SECCIONES.includes(desdeEnlace)) return desdeEnlace;
+  // Sin territorio elegido, se empieza siempre por el mapa de territorios.
+  if (!app.actual()) return 'territorios';
+  const guardada = localStorage.getItem(CLAVE_SECCION);
+  return SECCIONES.includes(guardada) ? guardada : 'territorios';
+}
+
+export function mostrarSeccion(nueva) {
+  if (!SECCIONES.includes(nueva)) return;
+  const cambio = nueva !== seccion;
+  seccion = nueva;
+  for (const s of SECCIONES) $(`#sec-${s}`).hidden = s !== nueva;
+  for (const b of document.querySelectorAll('.tabbar-item')) {
+    b.setAttribute('aria-selected', String(b.dataset.section === nueva));
+  }
+  document.body.dataset.section = nueva;
+  localStorage.setItem(CLAVE_SECCION, nueva);
+  if (location.hash !== `#${nueva}`) {
+    history.replaceState(history.state, '', `${location.pathname}${location.search}#${nueva}`);
+  }
+  if (nueva === 'territorios') mostrarTerritorios();
+  if (cambio) alCambiar(nueva);
+}
+
+/* ---------- Territorio elegido ---------- */
+
+// El que se tocó en el mapa o en la grilla. Al abrir la sección es el que se está trabajando.
+let elegido = '';
+
+function elegirTerritorio(t, { acercar = true } = {}) {
+  elegido = t ? String(t) : '';
+  renderGrilla();
+  renderElegido();
+  pintarMapa();
+  if (acercar && elegido) acercarA(elegido);
+}
+
+function renderElegido() {
+  const caja = $('#terrSel');
+  if (!elegido) {
+    caja.innerHTML = '<p class="muted">Toca un territorio en el mapa o en la lista. Con <strong>¿Dónde estoy?</strong> la app lo busca con el GPS.</p>';
+    return;
+  }
+  const t = territorio(elegido);
+  const n = app.contar().get(elegido) || 0;
+  const esActual = elegido === app.actual();
+  const datos = [
+    n ? `${n} ${n === 1 ? 'lugar guardado' : 'lugares guardados'}` : 'Sin lugares guardados',
+    esActual ? 'lo estás trabajando' : '',
+  ].filter(Boolean).join(' · ');
+  const centro = PERIMETROS[elegido] ? L.polygon(PERIMETROS[elegido]).getBounds().getCenter() : null;
+  caja.innerHTML = `
+    <div class="terr-sel-head"><strong>${titulo(elegido)}</strong><span>${datos}</span></div>
+    ${t?.cedido ? '<p class="terr-cedido">Territorio cedido</p>' : ''}
+    <div class="terr-sel-acciones">
+      ${t?.cedido ? '' : `<button class="btn btn-wide" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir con este territorio' : 'Trabajar este territorio'}</button>`}
+      <a class="btn btn-outline btn-wide" href="${mapsUrl(centro ? [centro.lat, centro.lng] : null, 18)}" target="_blank" rel="noopener">Ver en Google Maps</a>
+    </div>`;
+}
+
+/* ---------- Grilla de territorios ---------- */
+
+function renderGrilla() {
+  const counts = app.contar();
+  const actual = app.actual();
+  $('#terrResumen').textContent = `${TERRITORIOS.length} territorios${CEDIDOS.length ? ` · ${CEDIDOS.length} cedidos` : ''}`;
+  $('#terrGrid').innerHTML = TERRITORIOS.map((t) => {
+    const s = String(t.n);
+    const n = counts.get(s) || 0;
+    const clases = [t.cedido && 'cedido', s === actual && 'actual', s === elegido && 'elegido'].filter(Boolean).join(' ');
+    return `
+    <button class="terr-btn ${clases}" type="button" data-terr="${t.n}" aria-pressed="${s === elegido}"
+      aria-label="Territorio ${t.n}${t.cedido ? ', cedido' : ''}${s === actual ? ', lo estás trabajando' : ''}${n ? `, ${n} lugares` : ''}">
+      <span class="terr-num">${numeroCorto(t.n)}</span>
+      ${t.cedido ? '<span class="terr-flag">Cedido</span>' : n ? `<span class="pick-count">${n} ${n === 1 ? 'lugar' : 'lugares'}</span>` : ''}
+    </button>`;
+  }).join('');
+}
+
+/* ---------- Mapa de los territorios ---------- */
+
+const L = window.L;
+let mapa = null;
+let poligonos = new Map(); // territorio → polígono de Leaflet
+let yo = null;             // círculo con la posición del GPS
+let acercado = false;      // la primera vez se acerca al territorio que se está trabajando
+
+function estilo(t) {
+  const info = territorio(t);
+  if (t === elegido) return { color: COLOR_ELEGIDO, weight: 3.5, opacity: 1, fillColor: COLOR_ELEGIDO, fillOpacity: 0.22 };
+  if (info?.cedido) return { color: COLOR_CEDIDO, weight: 1.5, opacity: 0.8, fillColor: COLOR_CEDIDO, fillOpacity: 0.25 };
+  if (t === app.actual()) return { color: COLOR, weight: 3, opacity: 0.95, fillColor: COLOR, fillOpacity: 0.18 };
+  return { color: COLOR, weight: 1.5, opacity: 0.8, fillColor: COLOR, fillOpacity: 0.06 };
+}
+
+function etiqueta(t) {
+  if (t === elegido) return 'terr-label elegido';
+  return t === app.actual() ? 'terr-label actual' : 'terr-label';
+}
+
+function crearMapa() {
+  mapa = L.map('terrMap', { zoomControl: true });
+  fondoMapa(mapa, (m) => app.avisar(m));
+  locateControl(dondeEstoy, { texto: '¿Dónde estoy?', position: 'topleft' }).addTo(mapa);
+
+  // Los números se ocultan de lejos: con 86 territorios no se leerían.
+  const etiquetas = () => mapa.getContainer().classList.toggle('sin-etiquetas', mapa.getZoom() < 15);
+  mapa.on('zoomend', etiquetas);
+
+  if (LIMITE) {
+    L.polygon(LIMITE, { color: '#5f6b76', weight: 2, opacity: 0.8, dashArray: '6 6', fill: false, interactive: false }).addTo(mapa);
+  }
+  for (const [t, anillo] of Object.entries(PERIMETROS)) {
+    const pol = L.polygon(anillo, estilo(t))
+      .bindTooltip(String(t), { permanent: true, direction: 'center', className: etiqueta(t) })
+      .on('click', () => elegirTerritorio(t, { acercar: false }))
+      .addTo(mapa);
+    poligonos.set(t, pol);
+  }
+  mapa.fitBounds(L.latLngBounds(LIMITE || Object.values(PERIMETROS).flat()), { padding: [10, 10] });
+  etiquetas();
+}
+
+function pintarMapa() {
+  if (!mapa) return;
+  for (const [t, pol] of poligonos) {
+    pol.setStyle(estilo(t));
+    const tip = pol.getTooltip();
+    const clase = etiqueta(t);
+    if (tip.options.className !== clase) {
+      // La clase de una etiqueta fija no se puede cambiar en Leaflet: se vuelve a crear.
+      pol.unbindTooltip().bindTooltip(String(t), { permanent: true, direction: 'center', className: clase });
+    }
+  }
+  poligonos.get(elegido)?.bringToFront();
+}
+
+function acercarA(t) {
+  const pol = poligonos.get(String(t));
+  if (pol) mapa.fitBounds(pol.getBounds(), { padding: [30, 30], maxZoom: 18 });
+}
+
+function mostrarTerritorios() {
+  if (!mapa) {
+    crearMapa();
+    if (!elegido && app.actual()) elegido = app.actual();
+  }
+  renderGrilla();
+  renderElegido();
+  pintarMapa();
+  // El mapa estaba oculto: hay que volver a medirlo.
+  requestAnimationFrame(() => {
+    mapa.invalidateSize();
+    if (elegido && !acercado) {
+      acercarA(elegido);
+      acercado = true;
+    }
+  });
+}
+
+/* ---------- ¿Dónde estoy? ---------- */
+
+// Territorio donde está el punto: el que lo contiene o, si cae justo en el borde, el más cercano.
+function territorioDelPunto(lat, lng) {
+  const adentro = territorioEn(lat, lng);
+  if (adentro) return adentro;
+  let mejor = null;
+  let min = TOLERANCIA;
+  for (const [t, anillo] of Object.entries(PERIMETROS)) {
+    const d = distanciaBorde(lat, lng, anillo);
+    if (d <= min) {
+      min = d;
+      mejor = t;
+    }
+  }
+  return mejor;
+}
+
+function dondeEstoy() {
+  if (!navigator.geolocation) {
+    app.avisar('Este celular no tiene GPS disponible.');
+    return;
+  }
+  app.avisar('Buscando tu ubicación…');
+  navigator.geolocation.getCurrentPosition((pos) => {
+    const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+    yo?.remove();
+    yo = L.layerGroup([
+      L.circle([lat, lng], { radius: accuracy, color: '#1a73e8', weight: 1, fillOpacity: 0.12, interactive: false }),
+      L.circleMarker([lat, lng], { radius: 8, color: '#fff', weight: 2.5, fillColor: '#1a73e8', fillOpacity: 1, interactive: false }),
+    ]).addTo(mapa);
+    const t = territorioDelPunto(lat, lng);
+    if (t) {
+      elegirTerritorio(t, { acercar: false });
+      mapa.fitBounds(poligonos.get(t).getBounds().extend([lat, lng]), { padding: [30, 30], maxZoom: 18 });
+      app.avisar(`Estás en el territorio ${t}${accuracy > 30 ? ` (GPS ±${Math.round(accuracy)} m: revisa en el mapa)` : ''}`);
+    } else {
+      mapa.setView([lat, lng], 16);
+      app.avisar('Estás fuera de los territorios de Los Manantiales.');
+    }
+  }, (err) => {
+    app.avisar(err.code === err.PERMISSION_DENIED
+      ? 'Sin permiso para usar el GPS. Actívalo en los ajustes del navegador.'
+      : 'No se pudo obtener tu ubicación. Intenta de nuevo.');
+  }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 });
+}
+
+/* ---------- Inicio ---------- */
+
+export function initSecciones(callback, funciones = {}) {
+  if (callback) alCambiar = callback;
+  app = { ...app, ...funciones };
+
+  for (const b of document.querySelectorAll('.tabbar-item')) {
+    b.addEventListener('click', () => mostrarSeccion(b.dataset.section));
+  }
+  $('#terrGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-terr]');
+    if (!btn) return;
+    elegirTerritorio(btn.dataset.terr);
+    $('#terrMap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  $('#terrSel').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-trabajar]');
+    if (!btn || !DISPONIBLES.includes(btn.dataset.trabajar)) return;
+    app.elegir(btn.dataset.trabajar);
+    mostrarSeccion('no-en-casa');
+  });
+
+  seccion = seccionInicial();
+  mostrarSeccion(seccion);
+}
+
+// Para volver a dibujar la sección cuando cambian los datos (por ejemplo, al importar un archivo).
+export function actualizarTerritorios() {
+  if (seccion === 'territorios' && mapa) {
+    renderGrilla();
+    renderElegido();
+    pintarMapa();
+  }
+}
