@@ -9,6 +9,12 @@
 #       Pon siempre la lista completa de los territorios revisados.
 #   python tools/manzanas.py --prueba carpeta 32
 #       No toca la app: deja en la carpeta la tarjeta (SVG) y un KML para revisar en My Maps.
+#   --kml archivo.kml   Lee «Calles que faltan» de ese archivo en vez de bajar el mapa de My Maps.
+#
+# Calles que faltan: OpenStreetMap no tiene todas las calles ni los pasillos. Las que falten se
+# dibujan como líneas en la capa «Calles que faltan» del mapa de My Maps de los territorios; esta
+# herramienta las baja y corta las manzanas también con ellas. Si el nombre de la línea dice
+# «pasillo», corta como un pasillo (más angosto); si tiene un nombre propio, sale en la tarjeta.
 # Después de publicar: corre las pruebas (node --test tests/*.test.mjs), sube VERSION en sw.js y publica.
 import json, math, re, sys, statistics, time, urllib.parse, urllib.request
 from datetime import date
@@ -20,9 +26,12 @@ from shapely.ops import unary_union, nearest_points, polylabel
 
 RAIZ = Path(__file__).resolve().parent.parent
 args = sys.argv[1:]
-PRUEBA = None
-if args[:1] == ['--prueba']:
-    PRUEBA = Path(args[1])
+PRUEBA = KML = None
+while args[:1] in (['--prueba'], ['--kml']):
+    if args[0] == '--prueba':
+        PRUEBA = Path(args[1])
+    else:
+        KML = Path(args[1])
     args = args[2:]
 TERRS = [str(int(a)) for a in args]
 if not TERRS:
@@ -91,6 +100,95 @@ for w in bajar_calles():
 
 # Cruces de calles: nodos compartidos por dos o más calles.
 CRUCES = [Point(a_m(*p)) for p, n in cuenta_nodos.items() if n >= 2]
+
+# ---------- Calles que faltan (capa de My Maps) ----------
+CAPA_FALTAN = 'calles que faltan'
+NOMBRE_GENERICO = re.compile(r'^(linea|line|sin titulo|untitled|calle|pasillo)?\s*\d*$')
+
+def sin_acentos(texto):
+    import unicodedata
+    texto = unicodedata.normalize('NFD', texto or '')
+    return ''.join(ch for ch in texto if unicodedata.category(ch) != 'Mn').lower().strip()
+
+def bajar_kml():
+    if KML:
+        return KML.read_bytes()
+    mid = re.search(r"MAPA_ID = '([^']+)'", (RAIZ / 'js' / 'territorios-data.js').read_text(encoding='utf8')).group(1)
+    url = f'https://www.google.com/maps/d/kml?mid={mid}&forcekml=1'
+    for intento in range(3):
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': 'territorio-nuevo-manzanas/1.0'})
+            return urllib.request.urlopen(req, timeout=60).read()
+        except Exception as ex:
+            print(f'My Maps no respondió ({ex}). Reintento…')
+            time.sleep(5)
+    sys.exit('No se pudo bajar el mapa de My Maps (capa «Calles que faltan»).')
+
+def lineas_que_faltan():
+    """Líneas de la capa «Calles que faltan»: [(nombre, [(lat, lng)…])]."""
+    import xml.etree.ElementTree as ET
+    raiz = ET.fromstring(bajar_kml())
+    ns = {'k': 'http://www.opengis.net/kml/2.2'}
+    salida = []
+    for carpeta in raiz.iter('{http://www.opengis.net/kml/2.2}Folder'):
+        nombre = sin_acentos(carpeta.findtext('k:name', '', ns)).strip('«»"\' ')
+        if not nombre.startswith(CAPA_FALTAN):
+            continue
+        for pm in carpeta.iter('{http://www.opengis.net/kml/2.2}Placemark'):
+            for ls in pm.iter('{http://www.opengis.net/kml/2.2}LineString'):
+                pts = []
+                for c in ls.findtext('k:coordinates', '', ns).split():
+                    lng, lat = map(float, c.split(',')[:2])
+                    pts.append((lat, lng))
+                if len(pts) >= 2:
+                    salida.append(((pm.findtext('k:name', '', ns) or '').strip(), pts))
+    return salida
+
+def ajustar_puntas(linea, otras):
+    """Une las puntas de una línea dibujada a mano con la calle más cercana: la alarga hasta
+    25 m si no llega, y le corta la cola si se pasó de la calle menos de 15 m."""
+    pts = list(linea.coords)
+    for fin in (0, -1):
+        a, b = pts[fin], pts[1 if fin == 0 else -2]  # punta y el punto anterior
+        largo = math.dist(a, b) or 1
+        ux, uy = (a[0] - b[0]) / largo, (a[1] - b[1]) / largo
+        # ¿Se pasó? Buscar el cruce con otra calle más cercano a la punta, a menos de 15 m.
+        cruce = linea.intersection(otras)
+        puntos = [g for g in getattr(cruce, 'geoms', [cruce]) if g.geom_type == 'Point']
+        cerca = [g for g in puntos if 0.5 < g.distance(Point(a)) <= 15]
+        if cerca:
+            g = min(cerca, key=lambda g: g.distance(Point(a)))
+            d = linea.project(g)
+            corte = [q for q in pts if (linea.project(Point(q)) < d if fin == -1 else linea.project(Point(q)) > d)]
+            pts = (corte + [(g.x, g.y)]) if fin == -1 else ([(g.x, g.y)] + corte)
+            linea = LineString(pts)
+            continue
+        # ¿No llega? Alargar hasta tocar la calle (máximo 25 m).
+        if Point(a).distance(otras) > 0.5:
+            extension = LineString([a, (a[0] + ux * 25, a[1] + uy * 25)])
+            toque = extension.intersection(otras)
+            if not toque.is_empty:
+                p, _ = nearest_points(toque, Point(a))
+                pts = (pts + [(p.x, p.y)]) if fin == -1 else ([(p.x, p.y)] + pts)
+                linea = LineString(pts)
+    return linea
+
+nuevas = []
+for nombre, pts in lineas_que_faltan():
+    n = sin_acentos(nombre)
+    nuevas.append({'linea': LineString([a_m(*p) for p in pts]),
+                   'hw': 3 if 'pasillo' in n else ANCHO['residential'],
+                   'nombre': None if NOMBRE_GENERICO.match(n) else nombre,
+                   'tipo': 'pasillo' if 'pasillo' in n else 'faltante'})
+for i, c in enumerate(nuevas):
+    otras = unary_union([o['linea'] for o in calles] + [o['linea'] for j, o in enumerate(nuevas) if j != i])
+    c['linea'] = ajustar_puntas(c['linea'], otras)
+for i, c in enumerate(nuevas):
+    otras = unary_union([o['linea'] for o in calles] + [o['linea'] for j, o in enumerate(nuevas) if j != i])
+    cruce = c['linea'].intersection(otras)
+    CRUCES += [g for g in getattr(cruce, 'geoms', [cruce]) if g.geom_type == 'Point']
+calles += nuevas
+print(f'Calles que faltan (My Maps): {len(nuevas)} líneas')
 CRUCES_U = unary_union(CRUCES)
 
 # ---------- Manzanas ----------
@@ -106,7 +204,8 @@ def manzanas_de(t):
         lim = p.buffer(-4, join_style=2).buffer(4, join_style=2)
         partes = [lim] if lim.geom_type == 'Polygon' else list(getattr(lim, 'geoms', []))
         for q in partes:
-            if q.is_empty or q.area < 300:
+            # Menos de 1500 m² no es una manzana: suele ser la isla dentro de un retorno o una rotonda.
+            if q.is_empty or q.area < 1500:
                 continue
             r = q.minimum_rotated_rectangle
             xs = list(r.exterior.coords)
@@ -381,6 +480,7 @@ if PRUEBA:
   </Document>
 </kml>
 ''', encoding='utf8')
+    (PRUEBA / 'manzanas.json').write_text(json.dumps(datos, ensure_ascii=False), encoding='utf8')
     print(f'Prueba guardada en {PRUEBA} (la app no cambió).')
     sys.exit(0)
 
@@ -393,7 +493,7 @@ for t, svg in svgs.items():
     (carpeta / f'terr-{t}.svg').write_text(svg, encoding='utf8', newline='\n')
 lineas = [
     '// Manzanas de los territorios revisados: contorno, número y esquinas (a, b, c…).',
-    '// Generado por tools/manzanas.py a partir de las calles de OpenStreetMap: no lo edites a mano.',
+    '// Generado por tools/manzanas.py a partir de las calles de OpenStreetMap y de la capa «Calles que faltan» de My Maps: no lo edites a mano.',
     '// Cada punto es [latitud, longitud]. En cada esquina, "punto" es la esquina misma y "etiqueta"',
     '// dónde va la letra, un poco adentro de la manzana.',
     '',

@@ -40,14 +40,26 @@ Algunos territorios ya tienen sus manzanas: por ahora el **32**, el **42** y el 
 - **Esquinas:** a, b, c… en sentido horario, empezando por la esquina noroeste de cada manzana. Solo llevan letra las esquinas donde se cruzan calles.
 - **Tarjeta S-12-S:** cada territorio con manzanas tiene su tarjeta dibujada en `tarjetas/terr-N.svg`.
 
-Las manzanas se calculan con [tools/manzanas.py](tools/manzanas.py) (necesita Python con `pip install shapely`), que corta cada territorio por las calles de OpenStreetMap:
+Las manzanas se calculan con [tools/manzanas.py](tools/manzanas.py) (necesita Python con `pip install shapely`), que corta cada territorio por las calles de OpenStreetMap y por las de la capa «Calles que faltan» (ver abajo):
 
-- `python tools/manzanas.py --prueba carpeta 32` deja la tarjeta y un KML en `carpeta` para revisarlos, sin tocar la app.
+- `python tools/manzanas.py --prueba carpeta 32` deja la tarjeta, un KML y un JSON en `carpeta` para revisarlos, sin tocar la app.
 - `python tools/manzanas.py 32 42 43` publica esos territorios: escribe [js/manzanas-data.js](js/manzanas-data.js) y las tarjetas. Pon siempre la lista completa de los revisados; los que no estén se quitan.
+- `--kml archivo.kml` (junto con lo anterior) lee las calles que faltan de ese archivo en vez de bajar el mapa de My Maps.
 
 Después de publicar, corre las pruebas (actualiza en `tests/manzanas.test.mjs` la lista de territorios con manzanas), sube `VERSION` en `sw.js` y publica.
 
 OpenStreetMap no tiene todos los pasillos y calles internas: por ejemplo, en el territorio 1 faltan las que separan sus 8 manzanas. Por eso cada territorio se revisa antes de publicarlo.
+
+#### Calles que faltan
+
+Las calles y pasillos que no están en OpenStreetMap se dibujan en el mismo mapa de My Maps de los territorios, en una capa aparte:
+
+1. En el mapa (en modo edición), **Agregar capa** y cambiarle el nombre a **Calles que faltan**.
+2. Con esa capa elegida, **Dibujar una línea → Agregar línea o forma** y hacer clic a lo largo de la calle; doble clic para terminar.
+3. Empezar y terminar la línea **en el medio de la calle** con la que se cruza. Si queda corta (hasta 25 m) se alarga sola hasta la calle; si se pasa un poco, se corta.
+4. Nombre de la línea (opcional): si es una calle con nombre, ponerlo y sale en la tarjeta. Si es un pasillo, ponerle «Pasillo» y corta como un pasillo (más angosto). «Línea 1», «Sin título», etc. se toman como calle sin nombre.
+
+La herramienta baja el mapa cada vez (tiene que seguir siendo público) y solo lee la capa cuyo nombre empieza con «Calles que faltan»; las demás capas no cambian las manzanas. Después se vuelve a calcular el territorio con `--prueba` para revisarlo.
 
 ### Contornos de los territorios
 
