@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1440" width="2000" height="1440" font-family="Arial, Helvetica, sans-serif">
+<defs><clipPath id="clip"><rect x="40" y="250" width="1920" height="1050"/></clipPath></defs>
+<rect width="2000" height="1440" fill="#fff"/>
+<text x="1000" y="75" text-anchor="middle" font-family="Times New Roman, serif" font-weight="700" font-size="74">Tarjeta del mapa del territorio</text>
+<text x="30" y="150" font-family="Times New Roman, serif" font-size="50">Localidad: Los Manantiales</text>
+<text x="30" y="200" font-size="30">Actualizado: 15/12/2026</text>
+<text x="1965" y="185" text-anchor="end" font-family="Times New Roman, serif" font-weight="700" font-size="170">38</text>
+<text x="1735.0" y="150" text-anchor="end" font-family="Times New Roman, serif" font-size="50">Terr. núm.</text>
+<g clip-path="url(#clip)">
+<path d="M6104.6 -6005.5 L5783.3 -5885.2 L5773.2 -5881.4 L5518.7 -5781.1 L5491.8 -5769.7 L5142.7 -5621.7 L5113.8 -5609.5 L5002.5 -5567.9 L4942.0 -5544.8 L4884.4 -5516.3 L4841.8 -5492.7 L4783.9 -5444.2 L4589.3 -5281.7 L4565.9 -5254.2 L4503.9 -5124.2 L4456.2 -5015.4 L4449.2 -4998.5 L4392.7 -4866.0 L4360.7 -4793.6 L4296.0 -4647.3 L4271.8 -4602.9 L4164.6 -4407.8 L4090.3 -4274.1 L4064.7 -4228.6 L4035.5 -4190.9 L3998.7 -4159.1 L3915.6 -4113.5 L3827.8 -4084.0 L3759.4 -4066.3 L3242.6 -4001.8 L3229.1 -3999.4 L3210.6 -3991.2 L3198.1 -3980.2 L3184.4 -3963.6 L3151.5 -3912.7 L3086.3 -3805.6 L2982.8 -3619.0 L2866.6 -3431.7 L2826.9 -3373.1 L2734.3 -3241.6 L2695.4 -3180.0 L2677.7 -3146.9 L2641.0 -3078.4 L2629.5 -3057.0 L2533.2 -2870.4 L2482.7 -2749.7 L2462.8 -2696.3 L2457.0 -2676.9 L2391.5 -2525.1 L2358.6 -2436.2 L2282.9 -2224.2 L2194.8 -2014.3 L2141.5 -1879.4 L2082.9 -1746.8 L2039.4 -1659.9 L1994.4 -1576.7 L1894.5 -1396.6 L1811.9 -1223.5 L1729.5 -1047.1 L1644.0 -889.7 L1625.5 -855.5 L1518.2 -668.6 L1405.1 -461.1 L1381.7 -427.1 L1352.8 -393.0 L1229.4 -278.3 L1068.6 -135.4 L800.1 107.0 L647.9 245.5 L481.9 411.5" fill="none" stroke="#222" stroke-width="43.1" stroke-linejoin="round"/>
+<path d="M1120.8 -390.5 L1229.4 -278.3 L1452.1 -14.1 L1493.9 25.9 L1746.6 240.1 L1776.9 268.6 L1896.5 353.5 L2087.9 502.5" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1059.9 697.2 L742.9 968.9" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M619.5 1368.1 L832.4 1178.1 L1194.2 845.1 L1358.3 693.0 L1516.7 543.5 L1658.0 420.7 L1688.0 377.7 L1703.5 346.1 L1714.5 302.9 L1746.6 240.1 L1886.9 113.9 L1964.1 64.3 L1982.6 41.2 L1996.5 19.7 L2010.4 -12.5 L2024.2 -54.8 L2053.7 -146.2 L2120.7 -345.6 L2132.6 -381.6 L2152.3 -420.0 L2239.7 -574.0 L2360.9 -783.7 L2389.8 -921.9 L2399.4 -963.8 L2449.5 -1145.1 L2507.8 -1359.6 L2572.8 -1532.0" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1358.3 693.0 L1218.1 540.3 L1060.1 381.7 L800.1 107.0 L716.6 25.1" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M650.6 752.6 L895.9 518.0 L1060.1 381.7 L1186.5 274.3 L1323.8 141.1" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1487.7 284.7 L1310.8 454.9 L1218.1 540.3" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M559.8 162.5 L647.9 245.5 L895.9 518.0 L1059.9 697.2 L1194.2 845.1" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M399.5 322.3 L481.9 411.5 L512.7 475.5 L650.6 752.6 L742.9 968.9 L832.4 1178.1" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1793.9 474.4 L1896.5 353.5 L2057.9 250.5" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1806.3 734.0 L1993.3 591.3 L2087.9 502.5 L2366.2 288.6 L2416.9 286.0 L2926.5 378.2 L3105.7 426.3 L3457.9 531.7 L3507.5 552.7 L3556.2 570.8 L3598.0 584.6 L3626.6 591.1 L3647.5 590.7 L3671.8 587.7 L3691.1 570.0 L3701.6 548.9 L3724.4 486.0" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M-2413.7 -4486.5 L-2337.4 -4347.4 L-2166.4 -3921.3 L-2037.7 -3596.5 L-1886.3 -3265.8 L-1824.6 -3119.9 L-1731.5 -2905.2 L-1588.7 -2571.8 L-1463.5 -2290.3 L-1361.3 -2060.7 L-1282.5 -1883.3 L-1277.5 -1872.0 L-1269.2 -1850.3 L-1256.6 -1816.7 L-1238.2 -1741.6 L-1216.3 -1588.3 L-1212.3 -1571.5 L-1202.9 -1535.6 L-1184.8 -1498.1 L-1170.9 -1473.9 L-1048.2 -1298.2 L-948.9 -1158.7 L-917.3 -1114.4 L-891.6 -1068.6 L-855.8 -1006.1 L-751.7 -819.9 L-671.5 -665.5 L-595.6 -467.3 L-504.6 -269.0 L-393.5 -33.6 L-210.5 419.0 L-182.7 486.6 L-146.2 581.0 L19.7 1010.6 L329.4 1709.9 L375.6 1804.6 L409.6 1864.5 L443.7 1916.7 L479.2 1956.6 L523.9 2001.4 L586.0 2056.5 L625.6 2086.7 L633.9 2091.8 L683.4 2116.4 L731.1 2138.1 L816.4 2164.0 L882.7 2182.6 L916.9 2188.6 L966.1 2191.3" fill="none" stroke="#222" stroke-width="43.1" stroke-linejoin="round"/>
+<path d="M1658.0 420.7 L1487.7 284.7 L1323.8 141.1 L1244.9 75.0 L1189.2 10.5 L1068.6 -135.4 L952.7 -238.4" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1089.3 1362.0 L1189.0 1280.3 L1201.1 1278.2 L1212.9 1281.2 L1304.7 1360.7" fill="none" stroke="#222" stroke-width="25.9" stroke-linejoin="round"/>
+<path d="M2070.3 772.7 L1931.0 893.7" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M1516.7 543.5 L1639.9 656.4 L1650.2 676.9 L1644.6 693.4 L1578.2 760.2 L1529.9 818.3 L1504.2 843.1" fill="none" stroke="#222" stroke-width="34.5" stroke-linejoin="round"/>
+<path d="M619.5 1368.1 L611.1 1348.8 L278.5 587.9" fill="none" stroke="#222" stroke-width="54.6" stroke-linejoin="round"/>
+<path d="M481.9 411.5 L337.4 542.7 L278.5 587.9" fill="none" stroke="#222" stroke-width="43.1" stroke-linejoin="round"/>
+<path d="M278.5 587.9 L263.3 546.9 L222.6 454.6 L199.9 412.5 L102.5 188.3" fill="none" stroke="#222" stroke-width="54.6" stroke-linejoin="round"/>
+<path d="M337.4 542.7 L316.5 514.3 L315.1 511.2" fill="none" stroke="#222" stroke-width="25.9" stroke-linejoin="round"/>
+<path d="M263.3 546.9 L316.5 514.3" fill="none" stroke="#222" stroke-width="25.9" stroke-linejoin="round"/>
+<path d="M199.9 412.5 L264.3 384.2 L269.4 376.8 L270.5 369.2 L206.7 279.7" fill="none" stroke="#222" stroke-width="25.9" stroke-linejoin="round"/>
+<path d="M289.5 458.4 L284.3 451.2 L277.7 449.4 L269.8 449.4 L222.6 454.6" fill="none" stroke="#222" stroke-width="25.9" stroke-linejoin="round"/>
+<path d="M315.1 511.2 L289.5 458.4" fill="none" stroke="#222" stroke-width="25.9" stroke-linejoin="round"/>
+<path d="M6104.6 -6005.5 L5783.3 -5885.2 L5773.2 -5881.4 L5518.7 -5781.1 L5491.8 -5769.7 L5142.7 -5621.7 L5113.8 -5609.5 L5002.5 -5567.9 L4942.0 -5544.8 L4884.4 -5516.3 L4841.8 -5492.7 L4783.9 -5444.2 L4589.3 -5281.7 L4565.9 -5254.2 L4503.9 -5124.2 L4456.2 -5015.4 L4449.2 -4998.5 L4392.7 -4866.0 L4360.7 -4793.6 L4296.0 -4647.3 L4271.8 -4602.9 L4164.6 -4407.8 L4090.3 -4274.1 L4064.7 -4228.6 L4035.5 -4190.9 L3998.7 -4159.1 L3915.6 -4113.5 L3827.8 -4084.0 L3759.4 -4066.3 L3242.6 -4001.8 L3229.1 -3999.4 L3210.6 -3991.2 L3198.1 -3980.2 L3184.4 -3963.6 L3151.5 -3912.7 L3086.3 -3805.6 L2982.8 -3619.0 L2866.6 -3431.7 L2826.9 -3373.1 L2734.3 -3241.6 L2695.4 -3180.0 L2677.7 -3146.9 L2641.0 -3078.4 L2629.5 -3057.0 L2533.2 -2870.4 L2482.7 -2749.7 L2462.8 -2696.3 L2457.0 -2676.9 L2391.5 -2525.1 L2358.6 -2436.2 L2282.9 -2224.2 L2194.8 -2014.3 L2141.5 -1879.4 L2082.9 -1746.8 L2039.4 -1659.9 L1994.4 -1576.7 L1894.5 -1396.6 L1811.9 -1223.5 L1729.5 -1047.1 L1644.0 -889.7 L1625.5 -855.5 L1518.2 -668.6 L1405.1 -461.1 L1381.7 -427.1 L1352.8 -393.0 L1229.4 -278.3 L1068.6 -135.4 L800.1 107.0 L647.9 245.5 L481.9 411.5" fill="none" stroke="#fff" stroke-width="40.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1120.8 -390.5 L1229.4 -278.3 L1452.1 -14.1 L1493.9 25.9 L1746.6 240.1 L1776.9 268.6 L1896.5 353.5 L2087.9 502.5" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1059.9 697.2 L742.9 968.9" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M619.5 1368.1 L832.4 1178.1 L1194.2 845.1 L1358.3 693.0 L1516.7 543.5 L1658.0 420.7 L1688.0 377.7 L1703.5 346.1 L1714.5 302.9 L1746.6 240.1 L1886.9 113.9 L1964.1 64.3 L1982.6 41.2 L1996.5 19.7 L2010.4 -12.5 L2024.2 -54.8 L2053.7 -146.2 L2120.7 -345.6 L2132.6 -381.6 L2152.3 -420.0 L2239.7 -574.0 L2360.9 -783.7 L2389.8 -921.9 L2399.4 -963.8 L2449.5 -1145.1 L2507.8 -1359.6 L2572.8 -1532.0" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1358.3 693.0 L1218.1 540.3 L1060.1 381.7 L800.1 107.0 L716.6 25.1" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M650.6 752.6 L895.9 518.0 L1060.1 381.7 L1186.5 274.3 L1323.8 141.1" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1487.7 284.7 L1310.8 454.9 L1218.1 540.3" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M559.8 162.5 L647.9 245.5 L895.9 518.0 L1059.9 697.2 L1194.2 845.1" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M399.5 322.3 L481.9 411.5 L512.7 475.5 L650.6 752.6 L742.9 968.9 L832.4 1178.1" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1793.9 474.4 L1896.5 353.5 L2057.9 250.5" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1806.3 734.0 L1993.3 591.3 L2087.9 502.5 L2366.2 288.6 L2416.9 286.0 L2926.5 378.2 L3105.7 426.3 L3457.9 531.7 L3507.5 552.7 L3556.2 570.8 L3598.0 584.6 L3626.6 591.1 L3647.5 590.7 L3671.8 587.7 L3691.1 570.0 L3701.6 548.9 L3724.4 486.0" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-2413.7 -4486.5 L-2337.4 -4347.4 L-2166.4 -3921.3 L-2037.7 -3596.5 L-1886.3 -3265.8 L-1824.6 -3119.9 L-1731.5 -2905.2 L-1588.7 -2571.8 L-1463.5 -2290.3 L-1361.3 -2060.7 L-1282.5 -1883.3 L-1277.5 -1872.0 L-1269.2 -1850.3 L-1256.6 -1816.7 L-1238.2 -1741.6 L-1216.3 -1588.3 L-1212.3 -1571.5 L-1202.9 -1535.6 L-1184.8 -1498.1 L-1170.9 -1473.9 L-1048.2 -1298.2 L-948.9 -1158.7 L-917.3 -1114.4 L-891.6 -1068.6 L-855.8 -1006.1 L-751.7 -819.9 L-671.5 -665.5 L-595.6 -467.3 L-504.6 -269.0 L-393.5 -33.6 L-210.5 419.0 L-182.7 486.6 L-146.2 581.0 L19.7 1010.6 L329.4 1709.9 L375.6 1804.6 L409.6 1864.5 L443.7 1916.7 L479.2 1956.6 L523.9 2001.4 L586.0 2056.5 L625.6 2086.7 L633.9 2091.8 L683.4 2116.4 L731.1 2138.1 L816.4 2164.0 L882.7 2182.6 L916.9 2188.6 L966.1 2191.3" fill="none" stroke="#fff" stroke-width="40.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1658.0 420.7 L1487.7 284.7 L1323.8 141.1 L1244.9 75.0 L1189.2 10.5 L1068.6 -135.4 L952.7 -238.4" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1089.3 1362.0 L1189.0 1280.3 L1201.1 1278.2 L1212.9 1281.2 L1304.7 1360.7" fill="none" stroke="#fff" stroke-width="22.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M2070.3 772.7 L1931.0 893.7" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1516.7 543.5 L1639.9 656.4 L1650.2 676.9 L1644.6 693.4 L1578.2 760.2 L1529.9 818.3 L1504.2 843.1" fill="none" stroke="#fff" stroke-width="31.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M619.5 1368.1 L611.1 1348.8 L278.5 587.9" fill="none" stroke="#fff" stroke-width="51.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M481.9 411.5 L337.4 542.7 L278.5 587.9" fill="none" stroke="#fff" stroke-width="40.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M278.5 587.9 L263.3 546.9 L222.6 454.6 L199.9 412.5 L102.5 188.3" fill="none" stroke="#fff" stroke-width="51.6" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M337.4 542.7 L316.5 514.3 L315.1 511.2" fill="none" stroke="#fff" stroke-width="22.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M263.3 546.9 L316.5 514.3" fill="none" stroke="#fff" stroke-width="22.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M199.9 412.5 L264.3 384.2 L269.4 376.8 L270.5 369.2 L206.7 279.7" fill="none" stroke="#fff" stroke-width="22.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M289.5 458.4 L284.3 451.2 L277.7 449.4 L269.8 449.4 L222.6 454.6" fill="none" stroke="#fff" stroke-width="22.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M315.1 511.2 L289.5 458.4" fill="none" stroke="#fff" stroke-width="22.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1037.2 695.8 L749.0 942.9 L669.4 756.4 L895.2 540.5 L1037.2 695.8 Z" fill="#cfcfcf" stroke="#222" stroke-width="2"/>
+<path d="M918.7 519.5 L1059.1 403.0 L1206.7 551.2 L1336.0 692.1 L1195.1 822.7 L1071.5 686.6 L918.7 519.5 Z" fill="#cfcfcf" stroke="#222" stroke-width="2"/>
+<path d="M1172.0 844.1 L838.1 1151.4 L762.0 973.3 L1058.5 719.2 L1172.0 844.1 Z" fill="#cfcfcf" stroke="#222" stroke-width="2"/>
+<path d="M778.2 938.6 L742.9 968.9" fill="none" stroke="#9a9a9a" stroke-width="31.5" stroke-linejoin="round"/>
+<path d="M778.2 938.6 L742.9 968.9" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>
+<path d="M808.8 1199.1 L832.4 1178.1 L1194.2 845.1 L1358.3 693.0 L1380.2 672.3" fill="none" stroke="#9a9a9a" stroke-width="31.5" stroke-linejoin="round"/>
+<path d="M808.8 1199.1 L832.4 1178.1 L1194.2 845.1 L1358.3 693.0 L1380.2 672.3" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>
+<path d="M1358.3 693.0 L1218.1 540.3 L1060.1 381.7 L1032.1 352.2" fill="none" stroke="#9a9a9a" stroke-width="31.5" stroke-linejoin="round"/>
+<path d="M1358.3 693.0 L1218.1 540.3 L1060.1 381.7 L1032.1 352.2" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>
+<path d="M650.6 752.6 L895.9 518.0 L1060.1 381.7 L1093.3 353.5" fill="none" stroke="#9a9a9a" stroke-width="31.5" stroke-linejoin="round"/>
+<path d="M650.6 752.6 L895.9 518.0 L1060.1 381.7 L1093.3 353.5" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>
+<path d="M874.7 494.6 L895.9 518.0 L928.8 553.9 M1164.9 812.9 L1194.2 845.1" fill="none" stroke="#9a9a9a" stroke-width="31.5" stroke-linejoin="round"/>
+<path d="M874.7 494.6 L895.9 518.0 L928.8 553.9 M1164.9 812.9 L1194.2 845.1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>
+<path d="M631.7 714.6 L650.6 752.6 L742.9 968.9 L832.4 1178.1" fill="none" stroke="#9a9a9a" stroke-width="31.5" stroke-linejoin="round"/>
+<path d="M631.7 714.6 L650.6 752.6 L742.9 968.9 L832.4 1178.1" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="22 14"/>
+<path d="M837.4 1171.0 L651.2 751.1 L1062.3 379.0 L1348.8 697.2 L837.4 1171.0 Z" fill="none" stroke="#000" stroke-width="2.5" stroke-dasharray="16 6 3 6"/>
+<text x="890.3" y="725.4" text-anchor="middle" font-size="110.0">1</text>
+<text x="1199.5" y="723.5" text-anchor="middle" font-size="110.0">2</text>
+<text x="870.9" y="1037.2" text-anchor="middle" font-size="110.0">3</text>
+<text x="689.9" y="768.6" text-anchor="middle" font-size="24">a</text>
+<text x="894.3" y="573.1" text-anchor="middle" font-size="24">b</text>
+<text x="1012.6" y="702.3" text-anchor="middle" font-size="24">c</text>
+<text x="755.6" y="922.6" text-anchor="middle" font-size="24">d</text>
+<text x="943.6" y="529.2" text-anchor="middle" font-size="24">a</text>
+<text x="1058.0" y="434.3" text-anchor="middle" font-size="24">b</text>
+<text x="1311.8" y="699.1" text-anchor="middle" font-size="24">c</text>
+<text x="1196.2" y="806.3" text-anchor="middle" font-size="24">d</text>
+<text x="782.7" y="986.2" text-anchor="middle" font-size="24">a</text>
+<text x="1057.0" y="751.1" text-anchor="middle" font-size="24">b</text>
+<text x="1147.8" y="851.1" text-anchor="middle" font-size="24">c</text>
+<text x="844.3" y="1130.3" text-anchor="middle" font-size="24">d</text>
+<text x="382.2" y="502.1" transform="rotate(-42.2 382.2 502.1)" text-anchor="middle" dy="8" font-size="24" paint-order="stroke" stroke="#fff" stroke-width="5">Adán Ramírez</text>
+<text x="1260.6" y="783.5" transform="rotate(-42.8 1260.6 783.5)" text-anchor="middle" dy="8" font-size="24" paint-order="stroke" stroke="#fff" stroke-width="5">YCUA CORA</text>
+<text x="1190.0" y="512.1" transform="rotate(45.1 1190.0 512.1)" text-anchor="middle" dy="8" font-size="24" paint-order="stroke" stroke="#fff" stroke-width="5">Santa Librada</text>
+<text x="415.4" y="901.0" transform="rotate(66.4 415.4 901.0)" text-anchor="middle" dy="8" font-size="24" paint-order="stroke" stroke="#fff" stroke-width="5">Ruta Departamental 027</text>
+<text x="319.8" y="422.3" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 27</text>
+<text x="434.2" y="629.7" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 37</text>
+<text x="1302.8" y="375.8" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 39</text>
+<text x="1478.1" y="444.8" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 40</text>
+<text x="1768.9" y="404.0" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 81</text>
+<text x="1819.6" y="613.2" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 82</text>
+<text x="1620.0" y="723.6" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 84</text>
+<text x="1721.6" y="1073.4" text-anchor="middle" font-size="32" paint-order="stroke" stroke="#fff" stroke-width="6">Territorio 85</text>
+</g>
+<rect x="40" y="250" width="1920" height="1050" fill="none" stroke="#000" stroke-width="2"/>
+<g><circle cx="1880" cy="330" r="44" fill="#fff" stroke="#000" stroke-width="2"/><path d="M1880 294 L1894 338 L1880 330 L1866 338 Z" fill="#000"/><text x="1880" y="364" text-anchor="middle" font-size="22" font-weight="700">N</text></g>
+<rect x="62" y="1234" width="159.31558660518047" height="48" fill="#fff" opacity="0.85"/><path d="M70 1260 V1270 H213.3 V1260" fill="none" stroke="#000" stroke-width="3"/><text x="70" y="1254" font-size="22">50 m</text>
+<text x="20" y="1350" font-size="36">Sírvase mantener esta tarjeta en el sobre. No la manche, marque ni doble. Cada vez que se haya trabajado completamente</text>
+<text x="20" y="1395" font-size="36">el territorio, infórmelo al hermano que atiende los archivos de territorios.</text>
+<text x="1980" y="1395" text-anchor="end" font-size="36">S-12-S</text>
+</svg>

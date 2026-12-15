@@ -8,8 +8,11 @@ import { perimetro, dentro, distanciaBorde } from '../js/perimetros.js';
 const raiz = new URL('../', import.meta.url);
 const LETRAS = 'abcdefghij';
 
-test('los territorios con manzanas publicadas son el 32, el 42 y el 43', () => {
-  assert.deepEqual(Object.keys(MANZANAS), ['32', '42', '43']);
+// Los 59 revisados: todos menos el 1 (le faltan calles en OpenStreetMap) y los 26 «a revisar».
+const PUBLICADOS = '4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 25 26 28 29 30 31 32 33 34 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 54 55 57 58 59 64 65 66 69 71 72 73 75 76 77 79'.split(' ');
+
+test('los territorios con manzanas publicadas son los 59 revisados', () => {
+  assert.deepEqual(Object.keys(MANZANAS), PUBLICADOS);
   assert.match(ACTUALIZADO, /^\d{4}-\d{2}-\d{2}$/);
 });
 
@@ -45,9 +48,11 @@ test('la esquina a es la del noroeste de la manzana', () => {
       const no = [Math.max(...lats), Math.min(...lngs)];
       // En metros, como lo calcula tools/manzanas.py (un grado de longitud mide menos que uno de latitud).
       const k = Math.cos((no[0] * Math.PI) / 180);
-      const d = (p) => Math.hypot(p[0] - no[0], (p[1] - no[1]) * k);
+      const d = (p) => Math.hypot((p[0] - no[0]) * 110574, (p[1] - no[1]) * k * 111320);
       const a = d(m.esquinas[0].punto);
-      for (const e of m.esquinas) assert.ok(a <= d(e.punto) + 1e-9, `territorio ${t}, manzana ${m.n}, esquina ${e.letra}`);
+      // 1 m de tolerancia: en una manzana girada 45° dos esquinas quedan casi igual de cerca
+      // del noroeste, y el redondeo de las coordenadas puede cambiar cuál gana por centímetros.
+      for (const e of m.esquinas) assert.ok(a <= d(e.punto) + 1, `territorio ${t}, manzana ${m.n}, esquina ${e.letra}`);
     }
   }
 });

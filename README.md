@@ -34,7 +34,7 @@ Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno
 
 ### Manzanas y esquinas
 
-Algunos territorios ya tienen sus manzanas: por ahora el **32**, el **42** y el **43**. Se ven en el mapa de **Territorios** al elegirlos y en los mapas de **No en casa**, con su número y, de cerca, las letras de las esquinas. Así se puede decir «Territorio 43, manzana 2, esquina b».
+59 territorios ya tienen sus manzanas: todos menos el **1** (le faltan calles en OpenStreetMap) y estos 26, que esperan las calles que faltan: 2, 3, 17, 23, 24, 27, 35, 36, 53, 56, 60, 61, 62, 63, 67, 68, 70, 74, 78, 80, 81, 82, 83, 84, 85 y 86. Se ven en el mapa de **Territorios** al elegirlos y en los mapas de **No en casa**, con su número y, de cerca, las letras de las esquinas. Así se puede decir «Territorio 43, manzana 2, esquina b».
 
 - **Números:** en zigzag desde el noroeste. La primera fila va de oeste a este, la siguiente vuelve de este a oeste, y así hacia el sur.
 - **Esquinas:** a, b, c… en sentido horario, empezando por la esquina noroeste de cada manzana. Solo llevan letra las esquinas donde se cruzan calles.
@@ -43,7 +43,7 @@ Algunos territorios ya tienen sus manzanas: por ahora el **32**, el **42** y el 
 Las manzanas se calculan con [tools/manzanas.py](tools/manzanas.py) (necesita Python con `pip install shapely`), que corta cada territorio por las calles de OpenStreetMap y por las de la capa «Calles que faltan» (ver abajo):
 
 - `python tools/manzanas.py --prueba carpeta 32` deja la tarjeta, un KML y un JSON en `carpeta` para revisarlos, sin tocar la app.
-- `python tools/manzanas.py 32 42 43` publica esos territorios: escribe [js/manzanas-data.js](js/manzanas-data.js) y las tarjetas. Pon siempre la lista completa de los revisados; los que no estén se quitan.
+- `python tools/manzanas.py 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 25 26 28 29 30 31 32 33 34 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 54 55 57 58 59 64 65 66 69 71 72 73 75 76 77 79` publica esos territorios (la lista actual): escribe [js/manzanas-data.js](js/manzanas-data.js) y las tarjetas. Pon siempre la lista completa de los revisados; los que no estén se quitan.
 - `--kml archivo.kml` (junto con lo anterior) lee las calles que faltan de ese archivo en vez de bajar el mapa de My Maps.
 
 Después de publicar, corre las pruebas (actualiza en `tests/manzanas.test.mjs` la lista de territorios con manzanas), sube `VERSION` en `sw.js` y publica.
