@@ -8,8 +8,8 @@ import { perimetro, dentro, distanciaBorde } from '../js/perimetros.js';
 const raiz = new URL('../', import.meta.url);
 const LETRAS = 'abcdefghij';
 
-test('los territorios con manzanas publicadas son el 42 y el 43', () => {
-  assert.deepEqual(Object.keys(MANZANAS), ['42', '43']);
+test('los territorios con manzanas publicadas son el 32, el 42 y el 43', () => {
+  assert.deepEqual(Object.keys(MANZANAS), ['32', '42', '43']);
   assert.match(ACTUALIZADO, /^\d{4}-\d{2}-\d{2}$/);
 });
 
