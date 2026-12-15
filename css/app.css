@@ -369,6 +369,13 @@ main {
 }
 .fab:active { background: #cf4b2f; }
 
+/* Mapa de "No en casa" a pantalla completa: sin barras, solo el mapa y el botón de guardar */
+body.mapa-completo #sec-no-en-casa > :is(.topbar, .modo-bar, .tabs, .hoy-bar, .filter-bar, .visit-bar),
+body.mapa-completo .map-hint,
+body.mapa-completo .tabbar { display: none !important; }
+body.mapa-completo #sec-no-en-casa { padding-top: env(safe-area-inset-top, 0px); background: var(--primary); }
+body.mapa-completo .fab { bottom: calc(18px + var(--safe-bottom)); }
+
 /* ---------- Ajustes ---------- */
 
 .settings .card {
