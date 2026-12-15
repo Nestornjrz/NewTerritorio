@@ -1,0 +1,4 @@
+# Herramientas en Python (tools/manzanas.py y tools/hacer-iconos.py).
+# Instalar: python -m venv .venv  y luego  .venv/Scripts/pip install -r tools/requirements.txt
+shapely>=2.2
+Pillow>=11

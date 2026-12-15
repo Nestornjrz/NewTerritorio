@@ -1,0 +1,6 @@
+# Entorno de Python de las herramientas (se crea con tools/requirements.txt)
+.venv/
+# Ajustes personales de Claude Code
+.claude/settings.local.json
+# Salidas de prueba de tools/manzanas.py --prueba
+prueba/

@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/tools/antes-de-publicar.mjs\" --hook",
+            "timeout": 120,
+            "statusMessage": "Revisando antes de publicar…"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -167,12 +167,28 @@ Cada vez que cambies archivos de la app, sube el número de `VERSION` en [sw.js]
 
 Si agregas un archivo nuevo (JS, CSS o un ícono), agrégalo también a la lista `SHELL` en `sw.js`.
 
+`node tools/antes-de-publicar.mjs` revisa las dos cosas y corre las pruebas. Con Claude Code corre solo antes de cada `git commit` o `git push` (hook en [.claude/settings.json](.claude/settings.json)) y no deja publicar si algo falla. Las indicaciones para Claude están en [CLAUDE.md](CLAUDE.md).
+
 ## Probar en la computadora
 
 ```sh
 python -m http.server 8000
 # abrir http://localhost:8000
 node --test tests/*.test.mjs
+```
+
+Recorrido automático en Chrome con el tamaño de un celular (Territorios, elegir territorio, No en casa, mapa, pantalla completa), con fotos de cada paso:
+
+```sh
+node tools/probar/recorrido.mjs carpeta-de-fotos --ancho 343 --territorio 42
+```
+
+Herramientas en Python (manzanas e íconos):
+
+```sh
+python -m venv .venv
+.venv/Scripts/pip install -r tools/requirements.txt
+.venv/Scripts/python tools/manzanas.py --prueba prueba 42
 ```
 
 La vista satelital no carga en `localhost`: la clave de MapTiler solo acepta pedidos desde `nestornjrz.github.io`.
