@@ -1,6 +1,6 @@
 // Sección "Territorios" (la primera de la app) y barra inferior para cambiar entre secciones.
 // Se elige el territorio en el mapa, en la grilla o con el GPS, y desde ahí se va a trabajarlo.
-import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, titulo, numeroCorto, mapsUrl } from './territorios-data.js';
+import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, numeroCorto, mapsUrl } from './territorios-data.js';
 import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde, centro } from './perimetros.js';
 import { fondoMapa, locateControl, manzanasLayer } from './map.js';
 import { MANZANAS } from './manzanas-data.js';
@@ -71,11 +71,14 @@ function elegirTerritorio(t, { acercar = true } = {}) {
 }
 
 const ICONO_MAPS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
+const ICONO_ENCUADRAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
 const ICONO_IMPRIMIR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
-// Tarjeta flotante sobre el mapa: el territorio elegido y, en una fila, Trabajar, Maps e Imprimir.
+// Tarjeta flotante sobre el mapa, en una sola fila: el territorio elegido (tocarlo lo encuadra),
+// Trabajar, Maps, Imprimir y cerrar.
 function renderElegido() {
   const caja = $('#terrSel');
+  if (botonEncuadrar) botonEncuadrar.style.display = elegido ? '' : 'none';
   // Sin territorio elegido, el botón de arriba dice "Elegir territorio".
   document.querySelector('#terrPickBtn .territory-caption').textContent = elegido ? 'Territorio' : 'Elegir territorio';
   $('#terrPickLabel').textContent = elegido;
@@ -88,22 +91,46 @@ function renderElegido() {
   const n = app.contar().get(elegido) || 0;
   const esActual = elegido === app.actual();
   const manzanas = MANZANAS[elegido]?.length || 0;
+  // Una sola línea corta: que lo estás trabajando ya lo dice el botón "Seguir".
   const datos = [
-    manzanas ? `${manzanas} manzanas` : '',
-    n ? `${n} ${n === 1 ? 'lugar' : 'lugares'}` : 'Sin lugares',
-    esActual ? 'lo estás trabajando' : '',
-  ].filter(Boolean).join(' · ');
+    manzanas ? `${manzanas} ${manzanas === 1 ? 'manzana' : 'manzanas'}` : '',
+    n ? `${n} ${n === 1 ? 'lugar' : 'lugares'}` : '',
+  ].filter(Boolean).join(' · ') || 'Sin lugares';
   caja.innerHTML = `
-    <div class="terr-sel-head">
-      <div class="terr-sel-titulo"><strong>${titulo(elegido)}</strong><span>${datos}</span></div>
+    <div class="terr-sel-fila">
+      <button class="terr-sel-titulo" type="button" data-encuadrar aria-label="Ver todo el territorio ${elegido}" title="Ver todo el territorio">
+        <strong><span class="largo">Territorio</span><span class="corto">Terr.</span> ${elegido}</strong>
+        ${t?.cedido ? '<span class="terr-cedido">Cedido</span>' : `<span>${datos}</span>`}
+      </button>
+      ${t?.cedido ? '' : `<button class="btn" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir' : 'Trabajar'}</button>`}
+      <a class="btn btn-outline btn-icono" href="${mapsUrl(centro(elegido), 18)}" target="_blank" rel="noopener" aria-label="Ver en Google Maps" title="Ver en Google Maps">${ICONO_MAPS}</a>
+      <a class="btn btn-outline btn-icono" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener" aria-label="Imprimir tarjeta" title="Imprimir tarjeta">${ICONO_IMPRIMIR}</a>
       <button class="icon-btn" type="button" data-cerrar aria-label="Cerrar">✕</button>
-    </div>
-    ${t?.cedido ? '<p class="terr-cedido">Territorio cedido</p>' : ''}
-    <div class="terr-sel-acciones">
-      ${t?.cedido ? '<span></span>' : `<button class="btn" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir' : 'Trabajar'}</button>`}
-      <a class="btn btn-outline" href="${mapsUrl(centro(elegido), 18)}" target="_blank" rel="noopener" aria-label="Ver en Google Maps">${ICONO_MAPS}Maps</a>
-      <a class="btn btn-outline" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener" aria-label="Imprimir tarjeta" title="Imprimir tarjeta">${ICONO_IMPRIMIR}</a>
     </div>`;
+}
+
+// Botón del mapa (debajo de "¿Dónde estoy?") que encuadra el territorio elegido: se ven todas sus
+// manzanas. Solo aparece con un territorio elegido.
+let botonEncuadrar = null;
+function controlEncuadrar() {
+  const Control = L.Control.extend({
+    options: { position: 'topleft' },
+    onAdd() {
+      botonEncuadrar = L.DomUtil.create('button', 'map-btn');
+      botonEncuadrar.type = 'button';
+      botonEncuadrar.title = 'Ver todo el territorio';
+      botonEncuadrar.setAttribute('aria-label', 'Ver todo el territorio');
+      botonEncuadrar.innerHTML = ICONO_ENCUADRAR;
+      botonEncuadrar.style.display = elegido ? '' : 'none';
+      L.DomEvent.disableClickPropagation(botonEncuadrar);
+      L.DomEvent.on(botonEncuadrar, 'click', (e) => {
+        L.DomEvent.preventDefault(e);
+        if (elegido) acercarA(elegido);
+      });
+      return botonEncuadrar;
+    },
+  });
+  return new Control();
 }
 
 /* ---------- Grilla de territorios ---------- */
@@ -153,6 +180,7 @@ function crearMapa() {
   mapa = L.map('terrMap', { zoomControl: true, zoomSnap: 0.25 });
   fondoMapa(mapa, (m) => app.avisar(m));
   locateControl(dondeEstoy, { texto: '¿Dónde estoy?', position: 'topleft' }).addTo(mapa);
+  controlEncuadrar().addTo(mapa);
 
   // Los números se ocultan de lejos: con 86 territorios no se leerían.
   const etiquetas = () => mapa.getContainer().classList.toggle('sin-etiquetas', mapa.getZoom() < 15);
@@ -301,6 +329,10 @@ export function initSecciones(callback, funciones = {}) {
   $('#terrSel').addEventListener('click', (e) => {
     if (e.target.closest('[data-cerrar]')) {
       elegirTerritorio('');
+      return;
+    }
+    if (e.target.closest('[data-encuadrar]')) {
+      if (elegido) acercarA(elegido);
       return;
     }
     const btn = e.target.closest('[data-trabajar]');

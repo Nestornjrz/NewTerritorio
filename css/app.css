@@ -807,21 +807,37 @@ dialog .toast { bottom: calc(86px + var(--safe-bottom)); }
   z-index: 1000;
   max-width: 520px;
   margin: 0 auto;
-  padding: 10px 12px 12px;
+  padding: 8px 10px;
   border-radius: var(--radius);
   background: var(--card);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
 .terr-sel-vacio { margin: 0; padding: 2px 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
-.terr-sel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.terr-sel-titulo { flex: 1; min-width: 0; display: grid; }
-.terr-sel-titulo strong { font-size: 1.15rem; line-height: 1.2; }
-.terr-sel-titulo span { color: var(--muted); font-size: 0.85rem; }
-.terr-sel-head .icon-btn { flex-shrink: 0; width: 36px; height: 36px; margin: -4px -4px 0 0; color: var(--muted); }
-.terr-sel-acciones { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
-.terr-sel-acciones .btn { min-height: 44px; padding-inline: 12px; gap: 6px; white-space: nowrap; }
-.terr-sel-acciones .btn svg { flex-shrink: 0; }
-.terr-sel .terr-cedido { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: #fdecec; color: var(--danger); font-weight: 700; text-align: center; }
+/* Todo en una fila: título y datos (tocarlos encuadra el territorio), Trabajar, Maps, Imprimir, cerrar */
+.terr-sel-fila { display: flex; align-items: center; gap: 6px; container-type: inline-size; }
+.terr-sel-titulo {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.terr-sel-titulo strong { font-size: 1.05rem; line-height: 1.2; white-space: nowrap; }
+.terr-sel-titulo > span { color: var(--muted); font-size: 0.8rem; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.terr-sel-titulo .corto { display: none; }
+/* En pantallas angostas: "Terr. 42", para que entre todo en una fila */
+@container (max-width: 315px) {
+  .terr-sel-titulo .largo { display: none; }
+  .terr-sel-titulo .corto { display: inline; }
+}
+.terr-sel-titulo .terr-cedido { color: var(--danger); font-weight: 700; }
+.terr-sel-fila .btn { flex-shrink: 0; min-height: 40px; padding: 0 10px; white-space: nowrap; }
+.terr-sel-fila .btn-icono { width: 40px; padding: 0; }
+.terr-sel-fila .icon-btn { flex-shrink: 0; width: 28px; height: 36px; margin-right: -4px; color: var(--muted); }
 .terr-btn.elegido { box-shadow: 0 0 0 2.5px #e07a10; }
 .terr-btn.actual { background: var(--primary); color: #fff; }
 .terr-btn.actual .pick-count { color: rgba(255, 255, 255, 0.85); }
