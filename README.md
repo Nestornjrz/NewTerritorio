@@ -27,7 +27,7 @@ La barra de abajo tiene dos botones:
 
 En la tarjeta de un territorio, el botón de la impresora abre la página [imprimir.html](imprimir.html) con ese territorio. Al pie del menú de los números, **Imprimir tarjetas de territorio** la abre con los 86. Arriba de la página se pueden elegir otros: `5`, `12-20`, `3, 7, 40-45`; vacío son todos.
 
-Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno del territorio en naranja, los territorios vecinos con su número, el norte, una escala y un código QR que abre el territorio en Google My Maps. Van dos por hoja A4, con una línea de puntos para cortar. En el celular conviene elegir **Guardar como PDF**.
+Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno del territorio en naranja, los territorios vecinos con su número, el norte, una escala y un código QR que abre el territorio en Google My Maps. Van de a pares en cada hoja A4, siempre el mismo par: 1 con 2, 3 con 4… hasta 85 con 86 (43 hojas). Si se elige uno, sale también su par. Cada tarjeta mide **15,5 × 9,5 cm** (con título y pie), con marcas de corte en las esquinas. Hay que imprimir en **tamaño real (escala 100 %)**, no «Ajustar a la página». En el celular conviene elegir **Guardar como PDF**.
 
 - Hay que esperar a que diga **Listas para imprimir**: los mapas se cargan de a tres. Con los 86 tarda un rato y necesita internet; los mapas que ya se vieron quedan guardados en el celular.
 - La fecha del contorno es la de la última vez que se corrió `tools/actualizar-perimetros.mjs`.
@@ -44,7 +44,7 @@ Los 86 territorios tienen sus manzanas. En 25 de ellos (3, 17, 23, 24, 27, 35, 3
 Las manzanas se calculan con [tools/manzanas.py](tools/manzanas.py) (necesita Python con `pip install shapely`), que corta cada territorio por las calles de OpenStreetMap y por las de la capa «Calles que faltan» (ver abajo):
 
 - `python tools/manzanas.py --prueba carpeta 32` deja la tarjeta, un KML y un JSON en `carpeta` para revisarlos, sin tocar la app.
-- `python tools/manzanas.py 1 2 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 25 26 28 29 30 31 32 33 34 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 54 55 57 58 59 64 65 66 69 71 72 73 75 76 77 79` publica esos territorios (la lista actual): escribe [js/manzanas-data.js](js/manzanas-data.js) y las tarjetas. Pon siempre la lista completa de los revisados; los que no estén se quitan.
+- `python tools/manzanas.py $(seq 1 86)` publica los territorios (la lista actual: los 86): escribe [js/manzanas-data.js](js/manzanas-data.js) y las tarjetas. Pon siempre la lista completa de los revisados; los que no estén se quitan.
 - `--kml archivo.kml` (junto con lo anterior) lee las calles que faltan de ese archivo en vez de bajar el mapa de My Maps.
 
 Después de publicar, corre las pruebas (actualiza en `tests/manzanas.test.mjs` la lista de territorios con manzanas), sube `VERSION` en `sw.js` y publica.

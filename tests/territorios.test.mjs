@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   TERRITORIOS, CEDIDOS, DISPONIBLES, CANTIDAD, MAPA_ID,
-  territorio, titulo, numeroCorto, mapsUrl, leerRangos,
+  territorio, titulo, numeroCorto, mapsUrl, leerRangos, hojasDePares,
 } from '../js/territorios-data.js';
 import { centro, dentro, perimetro } from '../js/perimetros.js';
 
@@ -57,6 +57,16 @@ test('qué territorios imprimir: números sueltos, rangos y todos', () => {
   assert.deepEqual(leerRangos('15 - 12; 13'), [12, 13, 14, 15]);
   assert.deepEqual(leerRangos('84-90 0 abc'), [84, 85, 86]);
   assert.deepEqual(leerRangos('abc'), []);
+});
+
+test('cada hoja A4 lleva un par fijo: elegir uno trae también el otro', () => {
+  assert.deepEqual(hojasDePares([1]), [[1, 2]]);
+  assert.deepEqual(hojasDePares([2]), [[1, 2]]);
+  assert.deepEqual(hojasDePares([1, 2]), [[1, 2]]);
+  assert.deepEqual(hojasDePares([6, 3, 12, 13]), [[3, 4], [5, 6], [11, 12], [13, 14]]);
+  assert.deepEqual(hojasDePares([86]), [[85, 86]]);
+  assert.equal(hojasDePares(leerRangos('')).length, 43);
+  assert.deepEqual(hojasDePares([]), []);
 });
 
 test('el centro de cada territorio está en la zona y abre Google Maps ahí', () => {

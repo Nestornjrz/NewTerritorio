@@ -1,4 +1,4 @@
-/* Página para imprimir las tarjetas de territorio: dos por hoja A4.
+/* Página para imprimir las tarjetas de territorio: dos por hoja A4, de 15,5 × 9,5 cm cada una.
    Las medidas van en milímetros también en pantalla, así el mapa no cambia de tamaño al imprimir. */
 
 :root {
@@ -43,6 +43,7 @@ body {
 }
 .estado { margin: 0 0 4px; font-weight: 600; }
 .nota { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.nota.aviso { margin-top: 4px; color: #9a3412; }
 
 .btn {
   min-height: 40px;
@@ -61,21 +62,37 @@ body {
 /* ---------- Tarjetas ---------- */
 
 .tarjetas {
-  padding: 16px;
+  padding: 12px;
   overflow-x: auto;
 }
 
+/* Hoja A4 con dos tarjetas centradas, una sobre la otra. En pantalla se achica (--escala) para el celular. */
+.hoja {
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10mm;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  zoom: var(--escala, 1);
+}
+.corte { position: relative; width: 155mm; height: 95mm; }
+.marcas { position: absolute; left: -8mm; top: -8mm; width: 171mm; height: 111mm; pointer-events: none; }
+
 .tarjeta {
-  width: 194mm;
-  height: 134mm;
-  margin: 0 auto 6mm;
-  padding: 4mm;
+  width: 155mm;
+  height: 95mm;
+  margin: 0;
+  padding: 3mm;
   display: flex;
   flex-direction: column;
   gap: 2.5mm;
   background: #fff;
-  border: 0.4mm solid #333;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  border: 0.3mm solid #333;
   break-inside: avoid;
 }
 
@@ -152,29 +169,18 @@ body {
 
 .vacio { text-align: center; color: var(--muted); }
 
-/* Tarjeta S-12-S ya dibujada (territorios con manzanas). */
-.tarjeta-s12 { padding: 2mm; }
-.tarjeta-s12 img { width: 100%; height: 100%; object-fit: contain; }
+/* Tarjeta S-12-S ya dibujada (territorios con manzanas): ocupa justo los 155 × 95 mm. */
+.tarjeta-s12 { padding: 0; border: 0; }
+.tarjeta-s12 img { display: block; width: 100%; height: 100%; }
 
 /* ---------- Impresión ---------- */
 
-@page { size: A4 portrait; margin: 10mm 8mm; }
+@page { size: A4 portrait; margin: 0; }
 
 @media print {
   body { background: #fff; }
   .barra { display: none; }
   .tarjetas { padding: 0; overflow: visible; }
-  .tarjeta { margin: 0; box-shadow: none; }
-  /* Línea para cortar entre las dos tarjetas de cada hoja. */
-  .tarjeta { position: relative; }
-  .tarjeta:nth-child(odd) { margin-bottom: 5mm; }
-  .tarjeta:nth-child(even) { break-after: page; }
-  .tarjeta:nth-child(odd):not(:last-child)::after {
-    content: "";
-    position: absolute;
-    left: -6mm;
-    right: -6mm;
-    bottom: -2.9mm;
-    border-top: 0.3mm dashed #999;
-  }
+  .hoja { margin: 0; box-shadow: none; zoom: 1; break-after: page; overflow: hidden; }
+  .hoja:last-child { break-after: auto; }
 }

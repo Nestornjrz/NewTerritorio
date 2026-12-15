@@ -316,8 +316,9 @@ def esquinas(b, cruces):
     return res
 
 # ---------- Tarjeta (SVG) ----------
-W, H = 2000, 1440
-MAPA = (40, 250, 1960, 1300)  # x0, y0, x1, y1
+# La tarjeta impresa mide 15,5 × 9,5 cm (con título y pie): 2000 × 1226 guarda esa proporción.
+W, H = 2000, 1226
+MAPA = (30, 215, 1970, 1130)  # x0, y0, x1, y1
 
 def fmt(v):
     return f'{v:.1f}'
@@ -363,11 +364,11 @@ def tarjeta(t, orden, todas_esq):
     add('<defs><clipPath id="clip"><rect x="{}" y="{}" width="{}" height="{}"/></clipPath></defs>'.format(MAPA[0], MAPA[1], aw, ah))
     add(f'<rect width="{W}" height="{H}" fill="#fff"/>')
     # Encabezado
-    add('<text x="1000" y="75" text-anchor="middle" font-family="Times New Roman, serif" font-weight="700" font-size="74">Tarjeta del mapa del territorio</text>')
-    add('<text x="30" y="150" font-family="Times New Roman, serif" font-size="50">Localidad: Los Manantiales</text>')
-    add(f'<text x="30" y="200" font-size="30">Actualizado: {date.today().strftime("%d/%m/%Y")}</text>')
-    add(f'<text x="1965" y="185" text-anchor="end" font-family="Times New Roman, serif" font-weight="700" font-size="170">{int(t):02d}</text>')
-    add(f'<text x="{1965 - 60 - 170 * 0.5 * len(str(int(t)).zfill(2))}" y="150" text-anchor="end" font-family="Times New Roman, serif" font-size="50">Terr. núm.</text>')
+    add('<text x="1000" y="68" text-anchor="middle" font-family="Times New Roman, serif" font-weight="700" font-size="70">Tarjeta del mapa del territorio</text>')
+    add('<text x="30" y="135" font-family="Times New Roman, serif" font-size="48">Localidad: Los Manantiales</text>')
+    add(f'<text x="30" y="188" font-size="30">Actualizado: {date.today().strftime("%d/%m/%Y")}</text>')
+    add(f'<text x="1970" y="180" text-anchor="end" font-family="Times New Roman, serif" font-weight="700" font-size="160">{int(t):02d}</text>')
+    add(f'<text x="{1970 - 50 - 160 * 0.5 * len(str(int(t)).zfill(2))}" y="140" text-anchor="end" font-family="Times New Roman, serif" font-size="48">Terr. núm.</text>')
 
     add('<g clip-path="url(#clip)">')
     en_vista = [c for c in calles if c['linea'].intersects(vista) and c['tipo'] != 'limite']
@@ -412,7 +413,7 @@ def tarjeta(t, orden, todas_esq):
     for esq in todas_esq:
         for e in esq:
             x, y = P(e['pos'].x, e['pos'].y)
-            add(f'<text x="{fmt(x)}" y="{fmt(y + 8)}" text-anchor="middle" font-size="24">{e["letra"]}</text>')
+            add(f'<text x="{fmt(x)}" y="{fmt(y + 10)}" text-anchor="middle" font-size="30">{e["letra"]}</text>')
 
     ocupado = []  # rectángulos de las etiquetas ya puestas
     def libre(x, y, ancho, alto):
@@ -437,7 +438,7 @@ def tarjeta(t, orden, todas_esq):
             if l.geom_type == 'LineString' and l.length > tramos.get(c['nombre'], (0,))[0]:
                 tramos[c['nombre']] = (l.length, l)
     for nombre, (largo, l) in tramos.items():
-        fs = 24
+        fs = 28
         if largo * s < len(nombre) * fs * 0.55 + 20:
             continue
         medio = l.interpolate(0.5, normalized=True)
@@ -472,7 +473,7 @@ def tarjeta(t, orden, todas_esq):
     add(f'<rect x="{MAPA[0]}" y="{MAPA[1]}" width="{aw}" height="{ah}" fill="none" stroke="#000" stroke-width="2"/>')
 
     # Norte
-    cx, cy = 1880, 330
+    cx, cy = MAPA[2] - 75, MAPA[1] + 75
     add(f'<g><circle cx="{cx}" cy="{cy}" r="44" fill="#fff" stroke="#000" stroke-width="2"/>'
         f'<path d="M{cx} {cy - 36} L{cx + 14} {cy + 8} L{cx} {cy} L{cx - 14} {cy + 8} Z" fill="#000"/>'
         f'<text x="{cx}" y="{cy + 34}" text-anchor="middle" font-size="22" font-weight="700">N</text></g>')
@@ -481,11 +482,11 @@ def tarjeta(t, orden, todas_esq):
     ex, ey = MAPA[0] + 30, MAPA[3] - 30
     add(f'<rect x="{ex - 8}" y="{ey - 36}" width="{paso * s + 16}" height="48" fill="#fff" opacity="0.85"/>'
         f'<path d="M{ex} {ey - 10} V{ey} H{fmt(ex + paso * s)} V{ey - 10}" fill="none" stroke="#000" stroke-width="3"/>'
-        f'<text x="{ex}" y="{ey - 16}" font-size="22">{paso} m</text>')
+        f'<text x="{ex}" y="{ey - 16}" font-size="26">{paso} m</text>')
     # Pie
-    add('<text x="20" y="1350" font-size="36">Sírvase mantener esta tarjeta en el sobre. No la manche, marque ni doble. Cada vez que se haya trabajado completamente</text>')
-    add('<text x="20" y="1395" font-size="36">el territorio, infórmelo al hermano que atiende los archivos de territorios.</text>')
-    add('<text x="1980" y="1395" text-anchor="end" font-size="36">S-12-S</text>')
+    add('<text x="20" y="1172" font-size="34">Sírvase mantener esta tarjeta en el sobre. No la manche, marque ni doble. Cada vez que se haya trabajado completamente</text>')
+    add('<text x="20" y="1212" font-size="34">el territorio, infórmelo al hermano que atiende los archivos de territorios.</text>')
+    add('<text x="1980" y="1212" text-anchor="end" font-size="34">S-12-S</text>')
     add('</svg>')
     return '\n'.join(svg)
 

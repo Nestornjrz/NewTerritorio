@@ -4,7 +4,7 @@
 
 // Las cachés empiezan con "nt-": la app anterior puede estar en el mismo sitio
 // (nestornjrz.github.io) y borra sus cachés viejas por nombre; así no se pisan.
-const VERSION = 'v14';
+const VERSION = 'v15';
 const SHELL_CACHE = `nt-shell-${VERSION}`;
 const TILE_CACHE = 'nt-tiles-v1';
 const MAX_TILES = 3000;

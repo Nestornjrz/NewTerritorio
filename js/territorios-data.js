@@ -56,3 +56,10 @@ export function leerRangos(texto) {
   }
   return [...nums].sort((x, y) => x - y);
 }
+
+// Las tarjetas se imprimen de a pares en cada hoja A4 (1 con 2, 3 con 4…): elegir uno trae también
+// su par. Devuelve las hojas: [[1, 2], [5, 6]…], en orden.
+export function hojasDePares(nums) {
+  const impares = new Set(nums.filter((n) => n >= 1 && n <= CANTIDAD).map((n) => (n % 2 ? n : n - 1)));
+  return [...impares].sort((x, y) => x - y).map((a) => (a + 1 <= CANTIDAD ? [a, a + 1] : [a]));
+}

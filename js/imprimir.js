@@ -1,7 +1,8 @@
 // Página para imprimir las tarjetas de territorio (imprimir.html?t=5 o ?t=1-20; sin t, todas).
+// Van de a pares en cada hoja A4 (1 con 2, 3 con 4…), cada una de 15,5 × 9,5 cm con marcas de corte.
 // Cada tarjeta: número, mapa de calles con el contorno del territorio y los vecinos, norte,
 // escala y un código QR que abre el territorio en Google My Maps.
-import { leerRangos, titulo, mapsUrl } from './territorios-data.js';
+import { leerRangos, hojasDePares, titulo, mapsUrl } from './territorios-data.js';
 import { PERIMETROS, centro } from './perimetros.js';
 import { ACTUALIZADO } from './perimetros-data.js';
 import { MANZANAS } from './manzanas-data.js';
@@ -40,6 +41,22 @@ function tarjetaS12(n) {
     <article class="tarjeta tarjeta-s12" data-t="${n}">
       <img src="tarjetas/terr-${n}.svg" alt="Tarjeta S-12-S del territorio ${n}">
     </article>`;
+}
+
+// Marcas de corte en las cuatro esquinas, por fuera de la tarjeta (155 × 95 mm, 8 mm alrededor).
+const MARCAS = `<svg class="marcas" viewBox="0 0 171 111" aria-hidden="true">
+  <path d="M0 8H6M8 0V6M165 8H171M163 0V6M0 103H6M8 105V111M165 103H171M163 105V111" stroke="#000" stroke-width="0.2" fill="none"/>
+</svg>`;
+
+function hojaHtml(par) {
+  return `<section class="hoja">${par.map((n) => `<div class="corte">${MARCAS}${tarjetaHtml(n)}</div>`).join('')}</section>`;
+}
+
+// En pantalla, la hoja A4 se achica para que entre en el ancho (en el celular); al imprimir, tamaño real.
+function ajustarEscala() {
+  const ancho = document.documentElement.clientWidth - 24;
+  const hoja = 210 * 96 / 25.4; // 210 mm en píxeles
+  document.documentElement.style.setProperty('--escala', String(Math.min(1, ancho / hoja)));
 }
 
 function esperarImagen(img) {
@@ -118,7 +135,8 @@ let tanda = 0; // si se elige otra lista mientras carga, la anterior se abandona
 
 async function mostrar(texto) {
   const mia = ++tanda;
-  const nums = leerRangos(texto).filter((n) => PERIMETROS[String(n)]);
+  const hojas = hojasDePares(leerRangos(texto).filter((n) => PERIMETROS[String(n)]));
+  const nums = hojas.flat();
   const cont = $('#tarjetas');
   const estado = $('#estado');
   const btn = $('#imprimirBtn');
@@ -128,9 +146,8 @@ async function mostrar(texto) {
     btn.disabled = true;
     return;
   }
-  cont.innerHTML = nums.map(tarjetaHtml).join('');
-  const hojas = Math.ceil(nums.length / 2);
-  const resumen = `${nums.length} ${nums.length === 1 ? 'tarjeta' : 'tarjetas'} · ${hojas} ${hojas === 1 ? 'hoja' : 'hojas'} A4`;
+  cont.innerHTML = hojas.map(hojaHtml).join('');
+  const resumen = `${nums.length} ${nums.length === 1 ? 'tarjeta' : 'tarjetas'} · ${hojas.length} ${hojas.length === 1 ? 'hoja' : 'hojas'} A4`;
   btn.disabled = true;
 
   const pendientes = [...nums];
@@ -166,6 +183,8 @@ function init() {
     mostrar(texto);
   });
   $('#imprimirBtn').addEventListener('click', () => window.print());
+  ajustarEscala();
+  addEventListener('resize', ajustarEscala);
   mostrar(inicial);
 }
 
