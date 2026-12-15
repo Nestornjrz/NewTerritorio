@@ -19,13 +19,16 @@
       <button id="imprimirBtn" class="btn" type="button" disabled>Imprimir</button>
     </div>
     <form id="elegirForm" class="barra-fila">
-      <label for="cuales">Territorios</label>
-      <input id="cuales" type="text" inputmode="text" autocomplete="off" placeholder="Ej.: 5, 12-20 (vacío = todos)">
+      <label for="cuales" class="oculto">Territorios</label>
+      <input id="cuales" type="text" inputmode="text" autocomplete="off" placeholder="Territorios: 5, 12-20 (vacío = todos)">
       <button class="btn btn-outline" type="submit">Mostrar</button>
     </form>
     <p id="estado" class="estado" role="status"></p>
-    <p class="nota">Dos tarjetas por hoja A4, de 15,5 × 9,5 cm cada una: corta por las marcas de las esquinas. Si eliges un territorio, sale también su par (1 con 2, 3 con 4…).</p>
-    <p class="nota aviso">Al imprimir o guardar como PDF, elige <strong>tamaño real (escala 100 %)</strong>, no «Ajustar a la página»: si no, las tarjetas salen más chicas. En el celular, elige <strong>Guardar como PDF</strong> para imprimirlas después.</p>
+    <details class="ayuda">
+      <summary>Imprime en <strong>escala 100 %</strong> · Cómo imprimir</summary>
+      <p class="nota">Dos tarjetas por hoja A4, de 15,5 × 9,5 cm cada una: corta por las marcas de las esquinas. Si eliges un territorio, sale también su par (1 con 2, 3 con 4…).</p>
+      <p class="nota aviso">Al imprimir o guardar como PDF, elige <strong>tamaño real (escala 100 %)</strong>, no «Ajustar a la página»: si no, las tarjetas salen más chicas. En el celular, elige <strong>Guardar como PDF</strong> para imprimirlas después.</p>
+    </details>
   </header>
   <main id="tarjetas" class="tarjetas"></main>
 </body>

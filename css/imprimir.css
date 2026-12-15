@@ -25,31 +25,35 @@ body {
   position: sticky;
   top: 0;
   z-index: 1000;
-  padding: 10px 14px;
+  padding: 6px 10px;
   background: #fff;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
-.barra-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
-.barra h1 { flex: 1; margin: 0; font-size: 1.2rem; color: var(--primary); }
-.barra label { font-weight: 600; }
+.barra-fila { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.barra h1 { flex: 1; margin: 0; font-size: 1.05rem; color: var(--primary); }
 .barra input {
   flex: 1;
-  min-width: 160px;
-  min-height: 40px;
-  padding: 6px 10px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 8px;
   border: 1.5px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   font: inherit;
+  font-size: 0.95rem;
 }
-.estado { margin: 0 0 4px; font-weight: 600; }
-.nota { margin: 0; color: var(--muted); font-size: 0.85rem; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.estado { margin: 0; font-size: 0.85rem; font-weight: 600; }
+.estado:empty { display: none; }
+.ayuda summary { font-size: 0.8rem; color: #9a3412; cursor: pointer; }
+.ayuda[open] summary { margin-bottom: 4px; }
+.nota { margin: 0; color: var(--muted); font-size: 0.8rem; }
 .nota.aviso { margin-top: 4px; color: #9a3412; }
 
 .btn {
-  min-height: 40px;
-  padding: 6px 16px;
+  min-height: 34px;
+  padding: 4px 14px;
   border: 1.5px solid var(--primary);
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--primary);
   color: #fff;
   font: inherit;
