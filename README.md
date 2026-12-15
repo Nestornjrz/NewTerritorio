@@ -40,6 +40,8 @@ Las dos apps pueden estar publicadas en `nestornjrz.github.io` e instaladas en e
 - Cachés `nt-shell-…`, `nt-tiles-…` y `nt-share-inbox`.
 - Archivos compartidos con `app: "territorio-nuevo"`. Un archivo de la app anterior se rechaza con un aviso.
 
+En el celular se distinguen por el ícono: esta tiene fondo verde con un mapa dividido en territorios y el pin naranja; la anterior, el pin sobre fondo azul. Los íconos se dibujan con `python tools/hacer-iconos.py icons` (necesita Pillow); después de cambiarlos, sube `VERSION` en `sw.js`.
+
 ## Dos modos: Recorrer y Visitar
 
 Arriba de la sección «No en casa» se elige el modo de trabajo. El modo queda guardado y cambia el estilo de toda la sección, para que no haya dudas.
