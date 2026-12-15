@@ -756,32 +756,36 @@ dialog .toast { bottom: calc(86px + var(--safe-bottom)); }
   color: var(--danger);
 }
 
-/* Mapa de los territorios: se toca un territorio para elegirlo */
-.terr-map {
-  height: 52dvh;
-  min-height: 260px;
-  margin-bottom: 12px;
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-}
+/* Mapa de los territorios a pantalla completa; se toca un territorio para elegirlo */
+.terr-view { position: relative; height: 100%; overflow: hidden; }
+.terr-map { position: absolute; inset: 0; }
 .terr-map .leaflet-interactive { cursor: pointer; }
 .leaflet-tooltip.terr-label.elegido { background: #e07a10; color: #fff; font-size: 0.9rem; }
 
-/* Territorio elegido, debajo del mapa */
+/* Territorio elegido: tarjeta flotante sobre el mapa (deja ver la atribución de abajo) */
 .terr-sel {
-  margin-bottom: 14px;
-  padding: 14px;
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 24px;
+  z-index: 1000;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 12px 12px;
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
 }
-.terr-sel p { margin: 0; }
-.terr-sel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-.terr-sel-head strong { font-size: 1.2rem; }
-.terr-sel-head span { color: var(--muted); font-size: 0.9rem; text-align: right; }
-.terr-sel-acciones { display: grid; gap: 8px; }
-.terr-sel .terr-cedido { margin: 0 0 10px; padding: 6px 10px; border-radius: 8px; background: #fdecec; color: var(--danger); font-weight: 700; text-align: center; }
+.terr-sel-vacio { margin: 0; padding: 2px 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
+.terr-sel-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.terr-sel-titulo { flex: 1; min-width: 0; display: grid; }
+.terr-sel-titulo strong { font-size: 1.15rem; line-height: 1.2; }
+.terr-sel-titulo span { color: var(--muted); font-size: 0.85rem; }
+.terr-sel-head .icon-btn { flex-shrink: 0; width: 36px; height: 36px; margin: -4px -4px 0 0; color: var(--muted); }
+.terr-sel-acciones { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; }
+.terr-sel-acciones .btn { min-height: 44px; padding-inline: 12px; gap: 6px; white-space: nowrap; }
+.terr-sel-acciones .btn svg { flex-shrink: 0; }
+.terr-sel .terr-cedido { margin: 0 0 8px; padding: 6px 10px; border-radius: 8px; background: #fdecec; color: var(--danger); font-weight: 700; text-align: center; }
 .terr-btn.elegido { box-shadow: 0 0 0 2.5px #e07a10; }
 .terr-btn.actual { background: var(--primary); color: #fff; }
 .terr-btn.actual .pick-count { color: rgba(255, 255, 255, 0.85); }

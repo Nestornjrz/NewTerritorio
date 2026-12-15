@@ -171,15 +171,16 @@
   <!-- ===== Sección "Territorios" ===== -->
   <div id="sec-territorios" class="section">
     <header class="topbar">
-      <h1 class="topbar-title">Territorios</h1>
+      <button id="terrPickBtn" class="territory-btn" type="button" aria-haspopup="dialog">
+        <span class="territory-caption">Territorio</span>
+        <strong id="terrPickLabel">—</strong>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </header>
     <main>
-      <section class="view terr-view" aria-label="Territorios">
+      <section class="terr-view" aria-label="Territorios">
         <div id="terrMap" class="terr-map" aria-label="Mapa de los territorios"></div>
         <div id="terrSel" class="terr-sel" aria-live="polite"></div>
-        <p id="terrResumen" class="list-summary"></p>
-        <div id="terrGrid" class="terr-grid"></div>
-        <a class="btn btn-outline btn-wide" href="imprimir.html" target="_blank" rel="noopener">Imprimir tarjetas de territorio</a>
       </section>
     </main>
   </div>
@@ -307,6 +308,21 @@
     <div class="sheet-body">
       <ul id="dupList" class="dup-list"></ul>
     </div>
+  </dialog>
+
+  <!-- Territorios: elegir uno para verlo en el mapa (sección Territorios) -->
+  <dialog id="terrPickDialog" class="sheet">
+    <div class="sheet-head">
+      <h2>Territorios</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Cerrar">✕</button>
+    </div>
+    <div class="sheet-body">
+      <p id="terrResumen" class="muted pick-hint"></p>
+      <div id="terrGrid" class="terr-grid pick-grid"></div>
+    </div>
+    <footer class="sheet-foot">
+      <a class="btn btn-outline btn-wide" href="imprimir.html" target="_blank" rel="noopener">Imprimir tarjetas de territorio</a>
+    </footer>
   </dialog>
 
   <!-- Elegir territorio -->

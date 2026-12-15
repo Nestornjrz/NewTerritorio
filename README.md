@@ -14,16 +14,17 @@ Es una app aparte de [Ubicaciones de Territorio](https://github.com/Nestornjrz/u
 
 La barra de abajo tiene dos botones:
 
-- **Territorios** (la primera): el mapa con los 86 territorios y, debajo, la lista de números.
-  - Al tocar un territorio en el mapa o en la lista, se resalta en naranja y aparece su tarjeta con **Trabajar este territorio**, **Ver en Google Maps** e **Imprimir tarjeta**.
+- **Territorios** (la primera): el mapa con los 86 territorios, a pantalla completa.
+  - El botón de arriba (**Elegir territorio** o **Territorio 42**) abre el menú con los 86 números, como el de «No en casa». Muestra cuántos lugares tiene guardados cada uno.
+  - Al tocar un territorio en el mapa o en el menú, se resalta en naranja y aparece una tarjeta sobre el mapa con tres botones en una fila: **Trabajar** (o **Seguir**, si es el que ya se trabaja), **Maps** (Google Maps) e **Imprimir** (el ícono de la impresora). Con la ✕ se cierra para ver el mapa entero.
   - **¿Dónde estoy?** usa el GPS, marca tu posición y elige el territorio donde estás.
-  - El territorio que se está trabajando se ve en azul fuerte; la lista muestra cuántos lugares tiene guardados cada uno.
+  - El territorio que se está trabajando se ve en azul fuerte.
   - Si todavía no se eligió un territorio, la app siempre abre aquí.
 - **No en casa:** las ubicaciones del territorio elegido, con su lista, mapa y ajustes.
 
 ### Tarjetas para imprimir
 
-En la tarjeta de un territorio, **Imprimir tarjeta** abre la página [imprimir.html](imprimir.html) con ese territorio. Debajo de la lista, **Imprimir tarjetas de territorio** la abre con los 86. Arriba de la página se pueden elegir otros: `5`, `12-20`, `3, 7, 40-45`; vacío son todos.
+En la tarjeta de un territorio, el botón de la impresora abre la página [imprimir.html](imprimir.html) con ese territorio. Al pie del menú de los números, **Imprimir tarjetas de territorio** la abre con los 86. Arriba de la página se pueden elegir otros: `5`, `12-20`, `3, 7, 40-45`; vacío son todos.
 
 Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno del territorio en naranja, los territorios vecinos con su número, el norte, una escala y un código QR que abre el territorio en Google My Maps. Van dos por hoja A4, con una línea de puntos para cortar. En el celular conviene elegir **Guardar como PDF**.
 

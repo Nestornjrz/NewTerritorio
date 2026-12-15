@@ -70,10 +70,18 @@ function elegirTerritorio(t, { acercar = true } = {}) {
   if (acercar && elegido) acercarA(elegido);
 }
 
+const ICONO_MAPS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
+const ICONO_IMPRIMIR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+// Tarjeta flotante sobre el mapa: el territorio elegido y, en una fila, Trabajar, Maps e Imprimir.
 function renderElegido() {
   const caja = $('#terrSel');
+  // Sin territorio elegido, el botón de arriba dice "Elegir territorio".
+  document.querySelector('#terrPickBtn .territory-caption').textContent = elegido ? 'Territorio' : 'Elegir territorio';
+  $('#terrPickLabel').textContent = elegido;
+  $('#terrPickLabel').hidden = !elegido;
   if (!elegido) {
-    caja.innerHTML = '<p class="muted">Toca un territorio en el mapa o en la lista. Con <strong>¿Dónde estoy?</strong> la app lo busca con el GPS.</p>';
+    caja.innerHTML = '<p class="terr-sel-vacio">Toca un territorio o usa <strong>¿Dónde estoy?</strong></p>';
     return;
   }
   const t = territorio(elegido);
@@ -82,16 +90,19 @@ function renderElegido() {
   const manzanas = MANZANAS[elegido]?.length || 0;
   const datos = [
     manzanas ? `${manzanas} manzanas` : '',
-    n ? `${n} ${n === 1 ? 'lugar guardado' : 'lugares guardados'}` : 'Sin lugares guardados',
+    n ? `${n} ${n === 1 ? 'lugar' : 'lugares'}` : 'Sin lugares',
     esActual ? 'lo estás trabajando' : '',
   ].filter(Boolean).join(' · ');
   caja.innerHTML = `
-    <div class="terr-sel-head"><strong>${titulo(elegido)}</strong><span>${datos}</span></div>
+    <div class="terr-sel-head">
+      <div class="terr-sel-titulo"><strong>${titulo(elegido)}</strong><span>${datos}</span></div>
+      <button class="icon-btn" type="button" data-cerrar aria-label="Cerrar">✕</button>
+    </div>
     ${t?.cedido ? '<p class="terr-cedido">Territorio cedido</p>' : ''}
     <div class="terr-sel-acciones">
-      ${t?.cedido ? '' : `<button class="btn btn-wide" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir con este territorio' : 'Trabajar este territorio'}</button>`}
-      <a class="btn btn-outline btn-wide" href="${mapsUrl(centro(elegido), 18)}" target="_blank" rel="noopener">Ver en Google Maps</a>
-      <a class="btn btn-outline btn-wide" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener">Imprimir tarjeta</a>
+      ${t?.cedido ? '<span></span>' : `<button class="btn" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir' : 'Trabajar'}</button>`}
+      <a class="btn btn-outline" href="${mapsUrl(centro(elegido), 18)}" target="_blank" rel="noopener" aria-label="Ver en Google Maps">${ICONO_MAPS}Maps</a>
+      <a class="btn btn-outline" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener" aria-label="Imprimir tarjeta" title="Imprimir tarjeta">${ICONO_IMPRIMIR}</a>
     </div>`;
 }
 
@@ -138,7 +149,8 @@ function etiqueta(t) {
 }
 
 function crearMapa() {
-  mapa = L.map('terrMap', { zoomControl: true });
+  // Zoom en cuartos: así el área completa llena la pantalla del celular.
+  mapa = L.map('terrMap', { zoomControl: true, zoomSnap: 0.25 });
   fondoMapa(mapa, (m) => app.avisar(m));
   locateControl(dondeEstoy, { texto: '¿Dónde estoy?', position: 'topleft' }).addTo(mapa);
 
@@ -156,7 +168,7 @@ function crearMapa() {
       .addTo(mapa);
     poligonos.set(t, pol);
   }
-  mapa.fitBounds(L.latLngBounds(LIMITE || Object.values(PERIMETROS).flat()), { padding: [10, 10] });
+  verTodos();
   etiquetas();
 }
 
@@ -179,9 +191,19 @@ function pintarMapa() {
   }
 }
 
+// Márgenes para encuadrar: abajo se deja libre lo que tapa la tarjeta flotante.
+function margenes() {
+  const tapa = $('#terrSel').offsetHeight + 24;
+  return { paddingTopLeft: [30, 30], paddingBottomRight: [30, tapa + 20], maxZoom: 18 };
+}
+
+function verTodos() {
+  mapa.fitBounds(L.latLngBounds(LIMITE || Object.values(PERIMETROS).flat()), { ...margenes(), paddingTopLeft: [10, 10] });
+}
+
 function acercarA(t) {
   const pol = poligonos.get(String(t));
-  if (pol) mapa.fitBounds(pol.getBounds(), { padding: [30, 30], maxZoom: 18 });
+  if (pol) mapa.fitBounds(pol.getBounds(), margenes());
 }
 
 function mostrarTerritorios() {
@@ -195,8 +217,10 @@ function mostrarTerritorios() {
   // El mapa estaba oculto: hay que volver a medirlo.
   requestAnimationFrame(() => {
     mapa.invalidateSize();
-    if (elegido && !acercado) {
-      acercarA(elegido);
+    // La primera vez, ya con la tarjeta dibujada (tapa la parte de abajo del mapa).
+    if (!acercado) {
+      if (elegido) acercarA(elegido);
+      else verTodos();
       acercado = true;
     }
   });
@@ -236,7 +260,7 @@ function dondeEstoy() {
     const t = territorioDelPunto(lat, lng);
     if (t) {
       elegirTerritorio(t, { acercar: false });
-      mapa.fitBounds(poligonos.get(t).getBounds().extend([lat, lng]), { padding: [30, 30], maxZoom: 18 });
+      mapa.fitBounds(poligonos.get(t).getBounds().extend([lat, lng]), margenes());
       app.avisar(`Estás en el territorio ${t}${accuracy > 30 ? ` (GPS ±${Math.round(accuracy)} m: revisa en el mapa)` : ''}`);
     } else {
       mapa.setView([lat, lng], 16);
@@ -258,13 +282,27 @@ export function initSecciones(callback, funciones = {}) {
   for (const b of document.querySelectorAll('.tabbar-item')) {
     b.addEventListener('click', () => mostrarSeccion(b.dataset.section));
   }
+  // Menú con los números de los territorios (como el de "No en casa").
+  const menu = $('#terrPickDialog');
+  $('#terrPickBtn').addEventListener('click', () => {
+    renderGrilla();
+    menu.showModal();
+    menu.querySelector('.elegido')?.scrollIntoView({ block: 'center' });
+  });
+  menu.addEventListener('click', (e) => {
+    if (e.target === menu) menu.close();
+  });
   $('#terrGrid').addEventListener('click', (e) => {
     const btn = e.target.closest('[data-terr]');
     if (!btn) return;
+    menu.close();
     elegirTerritorio(btn.dataset.terr);
-    $('#terrMap').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   $('#terrSel').addEventListener('click', (e) => {
+    if (e.target.closest('[data-cerrar]')) {
+      elegirTerritorio('');
+      return;
+    }
     const btn = e.target.closest('[data-trabajar]');
     if (!btn || !DISPONIBLES.includes(btn.dataset.trabajar)) return;
     app.elegir(btn.dataset.trabajar);
