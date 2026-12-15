@@ -8,8 +8,8 @@ import { perimetro, dentro, distanciaBorde } from '../js/perimetros.js';
 const raiz = new URL('../', import.meta.url);
 const LETRAS = 'abcdefghij';
 
-// Los 61 revisados: todos menos los 25 que esperan la capa «Calles que faltan».
-const PUBLICADOS = '1 2 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 25 26 28 29 30 31 32 33 34 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 54 55 57 58 59 64 65 66 69 71 72 73 75 76 77 79'.split(' ');
+// Los 86 territorios (los últimos 25, con las divisiones de las tarjetas viejas: tools/divisiones.kml).
+const PUBLICADOS = Array.from({ length: 86 }, (_, i) => String(i + 1));
 
 test('los territorios con manzanas publicadas son los 61 revisados', () => {
   assert.deepEqual(Object.keys(MANZANAS), PUBLICADOS);

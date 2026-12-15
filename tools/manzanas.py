@@ -10,6 +10,7 @@
 #   python tools/manzanas.py --prueba carpeta 32
 #       No toca la app: deja en la carpeta la tarjeta (SVG) y un KML para revisar en My Maps.
 #   --kml archivo.kml   Lee «Calles que faltan» de ese archivo en vez de bajar el mapa de My Maps.
+# Además lee siempre tools/divisiones.kml (las divisiones sacadas de las tarjetas viejas).
 #
 # Calles que faltan: OpenStreetMap no tiene todas las calles ni los pasillos. Las que falten se
 # dibujan como líneas en la capa «Calles que faltan» del mapa de My Maps de los territorios; esta
@@ -133,10 +134,23 @@ def bajar_kml():
             time.sleep(5)
     sys.exit('No se pudo bajar el mapa de My Maps (capa «Calles que faltan»).')
 
+# Divisiones sacadas de las tarjetas de la app vieja, guardadas en el repositorio (mismo formato que la
+# capa de My Maps, para poder importarlas allí). Se suman a las de My Maps: si algún día se importan
+# a la capa, hay que borrar de este archivo las que se importaron, para no tenerlas dos veces.
+DIVISIONES = Path(__file__).with_name('divisiones.kml')
+
 def lineas_que_faltan():
-    """Líneas de la capa «Calles que faltan»: [(nombre, [(lat, lng)…])]."""
+    """Líneas de la capa «Calles que faltan» (My Maps) y de tools/divisiones.kml: [(nombre, [(lat, lng)…])]."""
+    salida = [(n, pts, False) for n, pts in leer_lineas(bajar_kml())]
+    if DIVISIONES.exists():
+        propias = leer_lineas(DIVISIONES.read_bytes())
+        print(f'Divisiones de {DIVISIONES.name}: {len(propias)} líneas')
+        salida += [(n, pts, True) for n, pts in propias]
+    return salida
+
+def leer_lineas(texto):
     import xml.etree.ElementTree as ET
-    raiz = ET.fromstring(bajar_kml())
+    raiz = ET.fromstring(texto)
     ns = {'k': 'http://www.opengis.net/kml/2.2'}
     salida = []
     for carpeta in raiz.iter('{http://www.opengis.net/kml/2.2}Folder'):
@@ -169,9 +183,10 @@ def ajustar_puntas(linea, otras):
             g = min(cerca, key=lambda g: g.distance(Point(a)))
             d = linea.project(g)
             corte = [q for q in pts if (linea.project(Point(q)) < d if fin == -1 else linea.project(Point(q)) > d)]
-            pts = (corte + [(g.x, g.y)]) if fin == -1 else ([(g.x, g.y)] + corte)
-            linea = LineString(pts)
-            continue
+            if corte:  # en una línea muy corta podría no quedar nada: entonces no se corta
+                pts = (corte + [(g.x, g.y)]) if fin == -1 else ([(g.x, g.y)] + corte)
+                linea = LineString(pts)
+                continue
         # ¿No llega? Alargar hasta tocar la calle (máximo 25 m).
         if Point(a).distance(otras) > 0.5:
             extension = LineString([a, (a[0] + ux * 25, a[1] + uy * 25)])
@@ -183,36 +198,54 @@ def ajustar_puntas(linea, otras):
     return linea
 
 nuevas = []
-for nombre, pts in lineas_que_faltan():
+CRUCES_SOLO = []  # cruces de las líneas de divisiones.kml: valen solo en sus territorios
+for nombre, pts, propia in lineas_que_faltan():
     n = sin_acentos(nombre)
     tipo = tipo_de(n)
-    nuevas.append({'linea': LineString([a_m(*p) for p in pts]),
+    linea = LineString([a_m(*p) for p in pts])
+    nuevas.append({'linea': linea,
                    'hw': {'limite': ANCHO_LIMITE, 'pasillo': 3}.get(tipo, ANCHO['residential']),
                    'nombre': None if tipo == 'limite' or NOMBRE_GENERICO.match(n) else nombre,
-                   'tipo': tipo})
+                   'tipo': tipo,
+                   # Las de divisiones.kml cortan solo los territorios por donde pasan (más de 3 m adentro):
+                   # así no cambian las manzanas ni las esquinas de los vecinos ya publicados.
+                   'solo': {t for t, P in POLY.items() if linea.intersection(P.buffer(-3)).length > 5} if propia else None})
 for i, c in enumerate(nuevas):
     otras = unary_union([o['linea'] for o in calles] + [o['linea'] for j, o in enumerate(nuevas) if j != i])
     c['linea'] = ajustar_puntas(c['linea'], otras)
 for i, c in enumerate(nuevas):
     otras = unary_union([o['linea'] for o in calles] + [o['linea'] for j, o in enumerate(nuevas) if j != i])
     cruce = c['linea'].intersection(otras)
-    CRUCES += [g for g in getattr(cruce, 'geoms', [cruce]) if g.geom_type == 'Point']
+    puntos = [g for g in getattr(cruce, 'geoms', [cruce]) if g.geom_type == 'Point']
+    if c['solo'] is None:
+        CRUCES += puntos
+    else:
+        CRUCES_SOLO.extend((g, c['solo']) for g in puntos)
 calles += nuevas
 n_lim = sum(c['tipo'] == 'limite' for c in nuevas)
-print(f'Calles que faltan (My Maps): {len(nuevas)} líneas' + (f' ({n_lim} límites)' if n_lim else ''))
+print(f'Calles que faltan (My Maps y {DIVISIONES.name}): {len(nuevas)} líneas' + (f' ({n_lim} límites)' if n_lim else ''))
 CRUCES_U = unary_union(CRUCES)
+
+def cruces_de(t):
+    propios = [g for g, solo in CRUCES_SOLO if t in solo]
+    return unary_union([CRUCES_U] + propios) if propios else CRUCES_U
+
+def corta_en(c, t):
+    return c.get('solo') is None or t in c['solo']
 
 # ---------- Manzanas ----------
 def manzanas_de(t):
     terr = POLY[t]
     zona = terr.buffer(40)
-    cortes = unary_union([c['linea'].buffer(c['hw']) for c in calles if c['linea'].intersects(zona)])
+    cortes = unary_union([c['linea'].buffer(c['hw']) for c in calles if c['linea'].intersects(zona) and corta_en(c, t)])
     piezas = terr.difference(cortes)
     piezas = [piezas] if piezas.geom_type == 'Polygon' else list(getattr(piezas, 'geoms', []))
     res = []
     for p in piezas:
         # Quitar tiras finas (borde del territorio que no sigue justo el centro de la calle).
         lim = p.buffer(-4, join_style=2).buffer(4, join_style=2)
+        if not lim.within(terr.buffer(2)):  # en una punta muy aguda, la esquina en inglete sale del territorio
+            lim = lim.intersection(p)
         partes = [lim] if lim.geom_type == 'Polygon' else list(getattr(lim, 'geoms', []))
         for q in partes:
             # Menos de 1500 m² no es una manzana: suele ser la isla dentro de un retorno o una rotonda.
@@ -249,7 +282,7 @@ def angulo_giro(p0, p1, p2):
     a2 = math.atan2(p2[1] - p1[1], p2[0] - p1[0])
     return abs((a2 - a1 + math.pi) % (2 * math.pi) - math.pi)
 
-def esquinas(b):
+def esquinas(b, cruces):
     anillo = list(orient(b.simplify(2.5), sign=-1.0).exterior.coords)[:-1]  # sentido horario
     n = len(anillo)
     cand = []
@@ -257,7 +290,7 @@ def esquinas(b):
         g = angulo_giro(anillo[i - 1], anillo[i], anillo[(i + 1) % n])
         if g > math.radians(30):
             cand.append((i, g))
-    cerca = [i for i, g in cand if Point(anillo[i]).distance(CRUCES_U) <= 20]
+    cerca = [i for i, g in cand if Point(anillo[i]).distance(cruces) <= 20]
     sel = cerca if len(cerca) >= 2 else sorted(i for i, g in sorted(cand, key=lambda x: -x[1])[:4])
     unicas = []
     for i in sel:
@@ -463,7 +496,8 @@ def ll(pt):
 datos, svgs, kml_folders = {}, {}, []
 for t in TERRS:
     orden = numerar(manzanas_de(t))
-    todas_esq = [esquinas(b) for b, _ in orden]
+    cruces = cruces_de(t)
+    todas_esq = [esquinas(b, cruces) for b, _ in orden]
     datos[t] = [{
         'n': i,
         'contorno': [[round(v, 6) for v in a_ll(x, y)] for x, y in b.exterior.coords][:-1],

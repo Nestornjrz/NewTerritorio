@@ -35,7 +35,7 @@ Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno
 
 ### Manzanas y esquinas
 
-61 territorios ya tienen sus manzanas: todos menos estos 25, que esperan las calles que faltan: 3, 17, 23, 24, 27, 35, 36, 53, 56, 60, 61, 62, 63, 67, 68, 70, 74, 78, 80, 81, 82, 83, 84, 85 y 86. Se ven en el mapa de **Territorios** al elegirlos y en los mapas de **No en casa**, con su número y, de cerca, las letras de las esquinas. Así se puede decir «Territorio 43, manzana 2, esquina b».
+Los 86 territorios tienen sus manzanas. En 25 de ellos (3, 17, 23, 24, 27, 35, 36, 53, 56, 60, 61, 62, 63, 67, 68, 70, 74, 78, 80, 81, 82, 83, 84, 85 y 86) se usaron las divisiones de las tarjetas viejas ([tools/divisiones.kml](tools/divisiones.kml)); algunos todavía se pueden afinar en My Maps: 35, 83 y 86 no tienen tarjeta vieja, y en 23, 24, 70, 78, 82, 84 y 85 solo están las calles de OpenStreetMap. Se ven en el mapa de **Territorios** al elegirlos y en los mapas de **No en casa**, con su número y, de cerca, las letras de las esquinas. Así se puede decir «Territorio 43, manzana 2, esquina b».
 
 - **Números:** en zigzag desde el noroeste. La primera fila va de oeste a este, la siguiente vuelve de este a oeste, y así hacia el sur.
 - **Esquinas:** a, b, c… en sentido horario, empezando por la esquina noroeste de cada manzana. Solo llevan letra las esquinas donde se cruzan calles.
@@ -60,7 +60,9 @@ Las calles y pasillos que no están en OpenStreetMap se dibujan en el mismo mapa
 3. Empezar y terminar la línea **en el medio de la calle** con la que se cruza. Si queda corta (hasta 25 m) se alarga sola hasta la calle; si se pasa un poco, se corta.
 4. Nombre de la línea (opcional): si es una calle con nombre, ponerlo y sale en la tarjeta. Si es un pasillo, ponerle «Pasillo» y corta como un pasillo (más angosto). «Línea 1», «Sin título», etc. se toman como calle sin nombre. Si no es calle sino el límite entre dos manzanas (un terreno, un muro: las líneas negras o punteadas de las tarjetas viejas), ponerle «Límite»: divide las manzanas sin ocupar lugar y en la tarjeta sale como una línea negra fina.
 
-La herramienta baja el mapa cada vez (tiene que seguir siendo público) y solo lee la capa cuyo nombre empieza con «Calles que faltan»; las demás capas no cambian las manzanas. Después se vuelve a calcular el territorio con `--prueba` para revisarlo.
+La herramienta baja el mapa cada vez (tiene que seguir siendo público) y solo lee la capa cuyo nombre empieza con «Calles que faltan»; las demás capas no cambian las manzanas.
+
+Además, [tools/divisiones.kml](tools/divisiones.kml) guarda las divisiones sacadas de las tarjetas de la app vieja (calles, pasillos y límites que OpenStreetMap no tiene), con el mismo formato de la capa. La herramienta las suma siempre a las de My Maps. Para afinarlas en My Maps: importar ese archivo en la capa «Calles que faltan», corregir allí y borrar del archivo las líneas importadas (si no, quedan dos veces). Después se vuelve a calcular el territorio con `--prueba` para revisarlo.
 
 ### Contornos de los territorios
 

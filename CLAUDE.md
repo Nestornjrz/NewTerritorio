@@ -29,9 +29,9 @@ PWA para predicar por territorios (territorios nuevos de Los Manantiales): mapa 
 
 - Python: `python -m venv .venv` y `.venv/Scripts/pip install -r tools/requirements.txt` (shapely, Pillow).
 - Manzanas: `.venv/Scripts/python tools/manzanas.py --prueba carpeta N…` para revisar; `.venv/Scripts/python tools/manzanas.py <lista completa>` para publicar (escribe `js/manzanas-data.js` y `tarjetas/`). Al publicar: actualizar `PUBLICADOS` en `tests/manzanas.test.mjs` y la lista del README, subir `VERSION`. En Windows, `PYTHONIOENCODING=utf8` para ver bien los acentos.
-- Calles que faltan en OpenStreetMap: Nestor las dibuja en la capa «Calles que faltan» del mapa de My Maps; `tools/manzanas.py` las lee solo. El nombre de cada línea dice qué es: «Pasillo» (corte angosto), «Límite» (divide manzanas sin ser calle; línea negra fina en la tarjeta) o, si no, calle.
+- Calles que faltan en OpenStreetMap: Nestor las dibuja en la capa «Calles que faltan» del mapa de My Maps; `tools/manzanas.py` las lee solo. El nombre de cada línea dice qué es: «Pasillo» (corte angosto), «Límite» (divide manzanas sin ser calle; línea negra fina en la tarjeta) o, si no, calle. Las divisiones sacadas de las tarjetas viejas están en `tools/divisiones.kml` (se suman a las de My Maps; si se importan a My Maps, borrarlas del archivo).
 - Contornos: `node tools/actualizar-perimetros.mjs` (desde My Maps).
-- Publicado: manzanas de 61 territorios (1 2 4 5 6 7 8 9 10 11 12 13 14 15 16 18 19 20 21 22 25 26 28 29 30 31 32 33 34 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 54 55 57 58 59 64 65 66 69 71 72 73 75 76 77 79). Faltan 3, 17, 23, 24, 27, 35, 36, 53, 56, 60, 61, 62, 63, 67, 68, 70, 74, 78, 80, 81, 82, 83, 84, 85 y 86 (esperan las calles que faltan).
+- Publicado: manzanas de los 86 territorios (`tools/manzanas.py $(seq 1 86)`). Las líneas de `divisiones.kml` solo cortan los territorios por donde pasan, para no cambiar las manzanas ni las esquinas de los vecinos. Para afinar más adelante en My Maps: 35, 83 y 86 (sin tarjeta vieja) y 23, 24, 70, 78, 82, 84 y 85 (solo calles de OpenStreetMap).
 
 ## Publicar
 
