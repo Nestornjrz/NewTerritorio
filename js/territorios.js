@@ -1,7 +1,7 @@
 // Sección "Territorios" (la primera de la app) y barra inferior para cambiar entre secciones.
 // Se elige el territorio en el mapa, en la grilla o con el GPS, y desde ahí se va a trabajarlo.
-import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, numeroCorto, mapsUrl } from './territorios-data.js';
-import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde, centro } from './perimetros.js';
+import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, numeroCorto } from './territorios-data.js';
+import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde } from './perimetros.js';
 import { fondoMapa, locateControl, manzanasLayer } from './map.js';
 import { MANZANAS } from './manzanas-data.js';
 
@@ -70,12 +70,12 @@ function elegirTerritorio(t, { acercar = true } = {}) {
   if (acercar && elegido) acercarA(elegido);
 }
 
-const ICONO_MAPS = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" fill="currentColor"/></svg>';
+const ICONO_TODOS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 const ICONO_ENCUADRAR = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></svg>';
 const ICONO_IMPRIMIR = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M7 9V3h10v6M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
 
 // Tarjeta flotante sobre el mapa, en una sola fila: el territorio elegido (tocarlo lo encuadra),
-// Trabajar, Maps, Imprimir y cerrar.
+// Trabajar, Ver todos los territorios, Imprimir y cerrar.
 function renderElegido() {
   const caja = $('#terrSel');
   if (botonEncuadrar) botonEncuadrar.style.display = elegido ? '' : 'none';
@@ -103,7 +103,7 @@ function renderElegido() {
         ${t?.cedido ? '<span class="terr-cedido">Cedido</span>' : `<span>${datos}</span>`}
       </button>
       ${t?.cedido ? '' : `<button class="btn" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir' : 'Trabajar'}</button>`}
-      <a class="btn btn-outline btn-icono" href="${mapsUrl(centro(elegido), 18)}" target="_blank" rel="noopener" aria-label="Ver en Google Maps" title="Ver en Google Maps">${ICONO_MAPS}</a>
+      <button class="btn btn-outline btn-icono" type="button" data-ver-todos aria-label="Ver todos los territorios" title="Ver todos los territorios">${ICONO_TODOS}</button>
       <a class="btn btn-outline btn-icono" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener" aria-label="Imprimir tarjeta" title="Imprimir tarjeta">${ICONO_IMPRIMIR}</a>
       <button class="icon-btn" type="button" data-cerrar aria-label="Cerrar">✕</button>
     </div>`;
@@ -333,6 +333,10 @@ export function initSecciones(callback, funciones = {}) {
     }
     if (e.target.closest('[data-encuadrar]')) {
       if (elegido) acercarA(elegido);
+      return;
+    }
+    if (e.target.closest('[data-ver-todos]')) {
+      verTodos();
       return;
     }
     const btn = e.target.closest('[data-trabajar]');
