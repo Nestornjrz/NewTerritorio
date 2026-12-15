@@ -4,7 +4,7 @@
 
 // Las cachés empiezan con "nt-": la app anterior puede estar en el mismo sitio
 // (nestornjrz.github.io) y borra sus cachés viejas por nombre; así no se pisan.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL_CACHE = `nt-shell-${VERSION}`;
 const TILE_CACHE = 'nt-tiles-v1';
 const MAX_TILES = 3000;
@@ -26,6 +26,7 @@ const SHELL = [
   './js/map.js',
   './js/perimetros.js',
   './js/perimetros-data.js',
+  './js/manzanas-data.js',
   './js/territorios.js',
   './js/territorios-data.js',
   './vendor/leaflet/leaflet.js',

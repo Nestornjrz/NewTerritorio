@@ -29,6 +29,24 @@ Cada tarjeta lleva el número, un mapa de calles (OpenStreetMap) con el contorno
 
 - Hay que esperar a que diga **Listas para imprimir**: los mapas se cargan de a tres. Con los 86 tarda un rato y necesita internet; los mapas que ya se vieron quedan guardados en el celular.
 - La fecha del contorno es la de la última vez que se corrió `tools/actualizar-perimetros.mjs`.
+- Los territorios con manzanas revisadas (ver abajo) se imprimen con su tarjeta **S-12-S**, en lugar del mapa de calles.
+
+### Manzanas y esquinas
+
+Algunos territorios ya tienen sus manzanas: por ahora el **42** y el **43**. Se ven en el mapa de **Territorios** al elegirlos y en los mapas de **No en casa**, con su número y, de cerca, las letras de las esquinas. Así se puede decir «Territorio 43, manzana 2, esquina b».
+
+- **Números:** en zigzag desde el noroeste. La primera fila va de oeste a este, la siguiente vuelve de este a oeste, y así hacia el sur.
+- **Esquinas:** a, b, c… en sentido horario, empezando por la esquina noroeste de cada manzana. Solo llevan letra las esquinas donde se cruzan calles.
+- **Tarjeta S-12-S:** cada territorio con manzanas tiene su tarjeta dibujada en `tarjetas/terr-N.svg`.
+
+Las manzanas se calculan con [tools/manzanas.py](tools/manzanas.py) (necesita Python con `pip install shapely`), que corta cada territorio por las calles de OpenStreetMap:
+
+- `python tools/manzanas.py --prueba carpeta 32` deja la tarjeta y un KML en `carpeta` para revisarlos, sin tocar la app.
+- `python tools/manzanas.py 42 43` publica esos territorios: escribe [js/manzanas-data.js](js/manzanas-data.js) y las tarjetas. Pon siempre la lista completa de los revisados; los que no estén se quitan.
+
+Después de publicar, corre las pruebas (actualiza en `tests/manzanas.test.mjs` la lista de territorios con manzanas), sube `VERSION` en `sw.js` y publica.
+
+OpenStreetMap no tiene todos los pasillos y calles internas: por ejemplo, en el territorio 1 faltan las que separan sus 8 manzanas. Por eso cada territorio se revisa antes de publicarlo.
 
 ### Contornos de los territorios
 

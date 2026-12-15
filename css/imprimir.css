@@ -152,6 +152,10 @@ body {
 
 .vacio { text-align: center; color: var(--muted); }
 
+/* Tarjeta S-12-S ya dibujada (territorios con manzanas). */
+.tarjeta-s12 { padding: 2mm; }
+.tarjeta-s12 img { width: 100%; height: 100%; object-fit: contain; }
+
 /* ---------- Impresión ---------- */
 
 @page { size: A4 portrait; margin: 10mm 8mm; }

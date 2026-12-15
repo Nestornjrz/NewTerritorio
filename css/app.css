@@ -634,6 +634,25 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 .leaflet-tooltip.terr-label.actual { background: var(--primary); color: #fff; font-size: 0.9rem; }
 .sin-etiquetas .leaflet-tooltip.terr-label { display: none; }
 
+/* Manzanas: número en el centro y letras de las esquinas (estas, solo de cerca). */
+.manzana-num span,
+.esquina-letra span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.manzana-num span {
+  padding: 0 6px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  color: #1f5f8b;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.esquina-letra span { color: #1c2630; font-size: 0.8rem; font-weight: 700; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+.sin-esquinas .esquina-letra { display: none; }
+
 /* ---------- Aviso ---------- */
 
 .toast {

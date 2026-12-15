@@ -2,7 +2,8 @@
 // Se elige el territorio en el mapa, en la grilla o con el GPS, y desde ahí se va a trabajarlo.
 import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, titulo, numeroCorto, mapsUrl } from './territorios-data.js';
 import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde, centro } from './perimetros.js';
-import { fondoMapa, locateControl } from './map.js';
+import { fondoMapa, locateControl, manzanasLayer } from './map.js';
+import { MANZANAS } from './manzanas-data.js';
 
 const $ = (sel) => document.querySelector(sel);
 const SECCIONES = ['territorios', 'no-en-casa'];
@@ -78,7 +79,9 @@ function renderElegido() {
   const t = territorio(elegido);
   const n = app.contar().get(elegido) || 0;
   const esActual = elegido === app.actual();
+  const manzanas = MANZANAS[elegido]?.length || 0;
   const datos = [
+    manzanas ? `${manzanas} manzanas` : '',
     n ? `${n} ${n === 1 ? 'lugar guardado' : 'lugares guardados'}` : 'Sin lugares guardados',
     esActual ? 'lo estás trabajando' : '',
   ].filter(Boolean).join(' · ');
@@ -118,6 +121,8 @@ let mapa = null;
 let poligonos = new Map(); // territorio → polígono de Leaflet
 let yo = null;             // círculo con la posición del GPS
 let acercado = false;      // la primera vez se acerca al territorio que se está trabajando
+let capaManzanas = null;   // manzanas del territorio elegido
+let manzanasDe = '';
 
 function estilo(t) {
   const info = territorio(t);
@@ -167,6 +172,11 @@ function pintarMapa() {
     }
   }
   poligonos.get(elegido)?.bringToFront();
+  if (manzanasDe !== elegido) {
+    capaManzanas?.remove();
+    capaManzanas = elegido ? manzanasLayer(mapa, elegido).addTo(mapa) : null;
+    manzanasDe = elegido;
+  }
 }
 
 function acercarA(t) {

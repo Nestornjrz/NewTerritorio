@@ -1,6 +1,7 @@
 // Utilidades de mapa (Leaflet se carga como script global: window.L).
 
 import { PERIMETROS, LIMITE } from './perimetros.js';
+import { MANZANAS } from './manzanas-data.js';
 
 const L = window.L;
 
@@ -211,6 +212,41 @@ export function locateControl(onClick, { texto = '', position = 'topright' } = {
 // Van en un panel propio, debajo de los puntos, y no reciben toques (así se puede marcar
 // el punto en el mapa del formulario).
 const ZOOM_ETIQUETAS = 14;
+const ZOOM_ESQUINAS = 17;
+
+// Las letras de las esquinas solo se ven de cerca.
+const conZoomEsquinas = new WeakSet();
+function seguirZoomEsquinas(map) {
+  if (conZoomEsquinas.has(map)) return;
+  conZoomEsquinas.add(map);
+  const ver = () => map.getContainer().classList.toggle('sin-esquinas', map.getZoom() < ZOOM_ESQUINAS);
+  map.on('zoomend', ver);
+  ver();
+}
+
+function etiquetaFija(latlng, clase, texto, pane) {
+  return L.marker(latlng, {
+    icon: L.divIcon({ className: clase, html: `<span>${texto}</span>`, iconSize: [0, 0] }),
+    interactive: false,
+    keyboard: false,
+    ...(pane ? { pane } : {}),
+  });
+}
+
+// Manzanas de un territorio (las de js/manzanas-data.js): contorno fino, número y letras de las esquinas.
+export function manzanasLayer(map, t, pane) {
+  const capa = L.layerGroup();
+  const lista = MANZANAS[String(t)];
+  if (!lista) return capa;
+  seguirZoomEsquinas(map);
+  const base = { interactive: false, ...(pane ? { pane } : {}) };
+  for (const m of lista) {
+    L.polygon(m.contorno, { ...base, color: '#1f5f8b', weight: 1.5, opacity: 0.85, dashArray: '4 4', fillColor: '#1f5f8b', fillOpacity: 0.05 }).addTo(capa);
+    etiquetaFija(m.etiqueta, 'manzana-num', m.n, pane).addTo(capa);
+    for (const e of m.esquinas) etiquetaFija(e.etiqueta, 'esquina-letra', e.letra, pane).addTo(capa);
+  }
+  return capa;
+}
 
 export function perimetrosLayer(map, actual) {
   if (!map.getPane('perimetros')) {
@@ -233,10 +269,13 @@ export function perimetrosLayer(map, actual) {
   }
   const propio = PERIMETROS[String(actual)];
   if (propio) {
-    etiqueta(L.polygon(propio, {
+    const pol = L.polygon(propio, {
       ...base, className: 'perimetro-actual', color: '#1f5f8b', weight: 3.5, opacity: 0.95, fillColor: '#1f5f8b', fillOpacity: 0.07,
-    }), actual, ' actual').addTo(capa);
+    });
+    // Con manzanas, el número del territorio taparía las de en medio (ya se ve arriba de la pantalla).
+    (MANZANAS[String(actual)] ? pol : etiqueta(pol, actual, ' actual')).addTo(capa);
   }
+  manzanasLayer(map, actual, 'perimetros').addTo(capa);
   return capa.addTo(map);
 }
 

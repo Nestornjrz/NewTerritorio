@@ -4,6 +4,7 @@
 import { leerRangos, titulo, mapsUrl } from './territorios-data.js';
 import { PERIMETROS, centro } from './perimetros.js';
 import { ACTUALIZADO } from './perimetros-data.js';
+import { MANZANAS } from './manzanas-data.js';
 
 const L = window.L;
 const $ = (sel) => document.querySelector(sel);
@@ -33,7 +34,25 @@ function fecha(iso) {
   return `${d}/${m}/${a}`;
 }
 
+// Los territorios con manzanas revisadas tienen su tarjeta S-12-S ya dibujada (tarjetas/terr-N.svg).
+function tarjetaS12(n) {
+  return `
+    <article class="tarjeta tarjeta-s12" data-t="${n}">
+      <img src="tarjetas/terr-${n}.svg" alt="Tarjeta S-12-S del territorio ${n}">
+    </article>`;
+}
+
+function esperarImagen(img) {
+  if (img.complete && img.naturalWidth) return Promise.resolve();
+  return new Promise((r) => {
+    img.addEventListener('load', r, { once: true });
+    img.addEventListener('error', r, { once: true });
+    setTimeout(r, ESPERA_MAX_MS);
+  });
+}
+
 function tarjetaHtml(n) {
+  if (MANZANAS[String(n)]) return tarjetaS12(n);
   return `
     <article class="tarjeta" data-t="${n}">
       <div class="cabecera">
@@ -121,7 +140,8 @@ async function mostrar(texto) {
   const trabajar = async () => {
     while (pendientes.length && mia === tanda) {
       const n = pendientes.shift();
-      await dibujarMapa(n, cont.querySelector(`[data-t="${n}"] .mapa`));
+      const tarjeta = cont.querySelector(`[data-t="${n}"]`);
+      await (MANZANAS[String(n)] ? esperarImagen(tarjeta.querySelector('img')) : dibujarMapa(n, tarjeta.querySelector('.mapa')));
       hechos++;
       if (mia === tanda) avance();
     }
