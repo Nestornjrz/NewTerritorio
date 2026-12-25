@@ -39,14 +39,9 @@ PWA para predicar por territorios (territorios nuevos de Los Manantiales): mapa 
 ## Herramientas
 
 - Python: `python -m venv .venv` y `.venv/Scripts/pip install -r tools/requirements.txt` (shapely, Pillow).
-- Manzanas: `.venv/Scripts/python tools/manzanas.py --prueba carpeta N…` para revisar; `.venv/Scripts/python tools/manzanas.py <lista completa>` para publicar (escribe `js/manzanas-data.js` y `tarjetas/`). Al publicar: actualizar `PUBLICADOS` en `tests/manzanas.test.mjs` y la lista del README, subir `VERSION`. En Windows, `PYTHONIOENCODING=utf8` para ver bien los acentos.
-- Calles que faltan en OpenStreetMap: Nestor las dibuja en la capa «Calles que faltan» del mapa de My Maps; `tools/manzanas.py` las lee solo. El nombre de cada línea dice qué es: «Pasillo» (corte angosto), «Límite» (divide manzanas sin ser calle; línea negra fina en la tarjeta) o, si no, calle. Las divisiones sacadas de las tarjetas viejas están en `tools/divisiones.kml` (se suman a las de My Maps; si se importan a My Maps, borrarlas del archivo).
+- Manzanas y tarjetas S-12-S (`tools/manzanas.py`, `tools/divisiones.kml`, «Calles que faltan» de My Maps): seguir `/manzanas` (`.claude/skills/manzanas/SKILL.md`). Para la app se corre siempre con los 86 territorios: los que no estén en la lista se borran.
 - Contornos: `node tools/actualizar-perimetros.mjs` (desde My Maps).
-- Publicado: manzanas de los 86 territorios (`tools/manzanas.py $(seq 1 86)`). Las líneas de `divisiones.kml` solo cortan los territorios por donde pasan, para no cambiar las manzanas ni las esquinas de los vecinos. Para afinar más adelante en My Maps: 35, 83 y 86 (sin tarjeta vieja) y 23, 24, 70, 78, 82, 84 y 85 (solo calles de OpenStreetMap).
 
 ## Publicar
 
-1. Pruebas y recorrido en el navegador.
-2. Subir `VERSION` en `sw.js` (si cambió la app).
-3. Commit en español y `git push origin main`.
-4. Esperar a GitHub Pages: `gh api repos/Nestornjrz/NewTerritorio/pages/builds/latest` y confirmar `VERSION` con `curl https://nestornjrz.github.io/NewTerritorio/sw.js`.
+Seguir `/publicar` (`.claude/skills/publicar/SKILL.md`): revisar, subir `VERSION`, preguntar, commit en español, push a `main` y confirmar que GitHub Pages lo publicó.
