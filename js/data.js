@@ -148,6 +148,31 @@ export function fileDate(value = new Date()) {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
+// Final de los nombres de archivo: la app de los territorios viejos los arma igual, con "oldTerr",
+// y en WhatsApp los archivos de las dos se confundirían.
+export const SUFIJO_APP = 'newTerr';
+
+// Acentos y signos fuera: WhatsApp y los celulares manejan mejor un nombre simple.
+export function paraNombreArchivo(s) {
+  return String(s ?? '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w.-]+/g, '-')
+    .replace(/^[-.]+|[-.]+$/g, '')
+    .slice(0, 30);
+}
+
+// Todos los archivos que salen de la app: base-fecha-quien-newTerr.ext
+// (sin el nombre, si el publicador no lo puso).
+export function nombreArchivo(base, { sharedBy = '', ext = 'txt', now = new Date() } = {}) {
+  const partes = [base, fileDate(now), sharedBy, SUFIJO_APP];
+  return `${partes.map(paraNombreArchivo).filter(Boolean).join('-')}.${ext}`;
+}
+
+// territorio-7-2026-12-20-Nestor-newTerr.txt
+export function nombreArchivoTerritorio({ territory, sharedBy, now = new Date() }) {
+  return nombreArchivo(`territorio-${paraNombreArchivo(territory)}`, { sharedBy, now });
+}
+
 export function plural(n, one, many) {
   return `${n} ${n === 1 ? one : many}`;
 }

@@ -134,6 +134,8 @@ El cierre se guarda como una visita más de cada casa, así que viaja en el arch
 4. Ellos registran las visitas (modo **Visitar**) y devuelven el archivo al encargado, que lo vuelve a importar: se suman las visitas nuevas.
 5. Cuando el territorio se termina, el encargado **cierra la ronda** y envía el archivo para que el cierre llegue a todos.
 
+El archivo se llama, por ejemplo, `territorio-7-2026-12-20-Nestor-newTerr.txt`: el número de territorio, la fecha, quién lo envía y `newTerr`. El respaldo y el CSV llevan el mismo final. La app de los territorios viejos usa `oldTerr`, así no se confunden en WhatsApp.
+
 El archivo siempre lleva el territorio completo, con las casas atendidas, el historial y las bajas, aunque haya un filtro elegido. El mensaje de WhatsApp sí respeta lo que se ve: en **Recorrer territorio** lleva solo lo de hoy (o, en **Ver todo el territorio**, lo que deja el filtro), sin las casas atendidas ni las de una ronda cerrada. En el modo **Visitar**, lleva solo las casas que faltan visitar.
 
 El archivo está en la versión 3 (con los cierres de ronda). Todos deben tener la app actualizada: una app vieja no puede leer el archivo nuevo y pide actualizar.
@@ -148,7 +150,7 @@ El archivo está en la versión 3 (con los cierres de ronda). Todos deben tener 
 ## Instalar en el celular
 
 - **Android (Chrome):** abre el enlace y toca **Instalar**. Si no aparece, usa el menú ⋮ → *Agregar a la pantalla principal*.
-- **iPhone (Safari):** abre el enlace, toca **Compartir** y luego **Agregar a inicio**.
+- **iPhone (Safari):** abre el enlace, toca **Compartir** (si no lo ves, está dentro de los tres puntos •••) y luego **Agregar a inicio**.
 
 ## Recibir un archivo por WhatsApp
 
@@ -157,7 +159,7 @@ El archivo está en la versión 3 (con los cierres de ronda). Todos deben tener 
 
 ## Analizar en Excel o Power BI
 
-En la app: **Ajustes → Exportar CSV**. Se genera `ubicaciones-AAAA-MM-DD.csv` con todos los territorios: una fila por lugar y una columna **Sí/No** por cada etiqueta. También trae dirección, observaciones, estado de las visitas (Pendiente, Atendió, Quiere estudio, Ronda cerrada), cantidad de visitas, fecha de la última, historial, latitud, longitud, precisión, quién lo registró, fecha, enlace de Google Maps e ID. Los lugares eliminados no aparecen.
+En la app: **Ajustes → Exportar CSV**. Se genera `ubicaciones-AAAA-MM-DD-TuNombre-newTerr.csv` con todos los territorios: una fila por lugar y una columna **Sí/No** por cada etiqueta. También trae dirección, observaciones, estado de las visitas (Pendiente, Atendió, Quiere estudio, Ronda cerrada), cantidad de visitas, fecha de la última, historial, latitud, longitud, precisión, quién lo registró, fecha, enlace de Google Maps e ID. Los lugares eliminados no aparecen.
 
 - Si el celular está en español con coma decimal, el archivo usa `;` entre columnas y coma decimal, que es lo que espera Excel en español.
 - **Power BI:** Obtener datos → **Texto/CSV**. Marca `Latitud` y `Longitud` con la categoría de datos Latitud/Longitud para usar el mapa.

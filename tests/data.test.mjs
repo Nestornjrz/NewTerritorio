@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   FIXED_TAGS, buildShareText, buildExport, parseImport, mergeImport, migrateRenamedTags,
   compareTerritories, primaryTag, mapsUrl, buildCsv, csvSettings,
+  nombreArchivo, nombreArchivoTerritorio, paraNombreArchivo,
 } from '../js/data.js';
 
 const custom = { id: 'c1', name: 'Revisita', color: '#1565c0', fixed: false };
@@ -22,6 +23,29 @@ const places = [
     createdAt: '2026-12-07T10:00:00.000Z', updatedAt: '2026-12-07T10:00:00.000Z',
   },
 ];
+
+test('los nombres de archivo llevan quién comparte y newTerr', () => {
+  const now = new Date(2026, 11, 20);
+  assert.equal(
+    nombreArchivoTerritorio({ territory: '7', sharedBy: 'Néstor Rodríguez', now }),
+    'territorio-7-2026-12-20-Nestor-Rodriguez-newTerr.txt',
+  );
+  // Sin nombre no queda un guion suelto, y los signos raros no rompen el archivo.
+  assert.equal(nombreArchivoTerritorio({ territory: '7', sharedBy: '', now }), 'territorio-7-2026-12-20-newTerr.txt');
+  assert.equal(
+    nombreArchivoTerritorio({ territory: '12 bis', sharedBy: 'Ana/María *', now }),
+    'territorio-12-bis-2026-12-20-Ana-Maria-newTerr.txt',
+  );
+  assert.equal(
+    nombreArchivo('respaldo-ubicaciones', { sharedBy: 'Néstor', now }),
+    'respaldo-ubicaciones-2026-12-20-Nestor-newTerr.txt',
+  );
+  assert.equal(
+    nombreArchivo('ubicaciones', { sharedBy: 'Néstor', ext: 'csv', now }),
+    'ubicaciones-2026-12-20-Nestor-newTerr.csv',
+  );
+  assert.equal(paraNombreArchivo('a'.repeat(60)).length, 30);
+});
 
 test('el mensaje para WhatsApp lista los lugares en orden y con enlace de mapa', () => {
   const text = buildShareText({ territory: '12', places, tagsById, sharedBy: 'Ana', now: new Date(2026, 11, 7) });

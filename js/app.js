@@ -1,7 +1,8 @@
 import * as db from './db.js';
 import {
   FIXED_TAGS, CUSTOM_COLORS, newId, normName, cleanText, compareTerritories,
-  sortTags, placeTags, primaryTag, mapsUrl, fmtDateTime, fileDate, plural,
+  sortTags, placeTags, primaryTag, mapsUrl, fmtDateTime, plural,
+  nombreArchivo, nombreArchivoTerritorio,
   buildShareText, buildExport, parseImport, mergeImport, buildCsv, csvSettings, migrateRenamedTags,
   fmtDiaHora, resumenVisitas, textoVisita,
 } from './data.js';
@@ -1720,7 +1721,7 @@ function appInviteText() {
     '',
     'Para instalarla:',
     '• Android: ábrela en Chrome y toca "Instalar" (o menú ⋮ → "Agregar a la pantalla principal").',
-    '• iPhone: ábrela en Safari, toca Compartir → "Agregar a inicio".',
+    '• iPhone: ábrela en Safari, toca Compartir (si no lo ves, está dentro de los tres puntos •••) → "Agregar a inicio".',
   ].join('\n');
 }
 
@@ -1751,7 +1752,7 @@ function exportCsv() {
   }
   const { decimal, sep } = csvSettings(navigator.language);
   const csv = buildCsv({ places: state.places, tags: state.tags, tagsById: state.tagsById, decimal, sep });
-  shareFile(`ubicaciones-${fileDate()}.csv`, csv, 'Ubicaciones (CSV)', 'text/csv');
+  shareFile(nombreArchivo('ubicaciones', { sharedBy: state.name, ext: 'csv' }), csv, 'Ubicaciones (CSV)', 'text/csv');
 }
 
 // El archivo lleva todo el territorio, sin filtros: las casas atendidas, el historial de visitas
@@ -1761,7 +1762,7 @@ function shareTerritoryFile() {
     places: territoryRecords(), tagsById: state.tagsById, exportedBy: state.name, territory: state.territory,
   });
   shareFile(
-    `territorio-${state.territory}-${fileDate()}.txt`.replace(/[^\w.-]+/g, '_'),
+    nombreArchivoTerritorio({ territory: state.territory, sharedBy: state.name }),
     JSON.stringify(data),
     `Territorio ${state.territory} (${plural(territoryPlaces().length, 'lugar', 'lugares')})`,
   );
@@ -1778,7 +1779,7 @@ function backup() {
     exportedBy: state.name,
     allTags: state.tags.filter((t) => !t.fixed),
   });
-  shareFile(`respaldo-ubicaciones-${fileDate()}.txt`, JSON.stringify(data), 'Respaldo de ubicaciones');
+  shareFile(nombreArchivo('respaldo-ubicaciones', { sharedBy: state.name }), JSON.stringify(data), 'Respaldo de ubicaciones');
 }
 
 async function importFile(file) {
