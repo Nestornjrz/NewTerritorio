@@ -1,0 +1,39 @@
+# Corre la revisión de tools/antes-de-publicar.mjs (pruebas, VERSION, lista SHELL y datos de personas)
+# con cada subida a main, también las hechas a mano, sin Claude Code.
+# Solo avisa: GitHub Pages publica desde main aunque esto falle.
+name: Pruebas
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # todo el historial, para comparar con lo publicado antes
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      # La revisión compara con origin/main, que aquí ya es lo recién subido:
+      # se lo hace apuntar a lo que había antes de esta subida.
+      - name: Comparar con lo publicado antes
+        if: github.event_name == 'push'
+        env:
+          ANTES: ${{ github.event.before }}
+        run: |
+          if git cat-file -e "$ANTES^{commit}" 2>/dev/null; then
+            git update-ref refs/remotes/origin/main "$ANTES"
+          fi
+      - name: Revisar
+        run: node tools/antes-de-publicar.mjs
