@@ -1,5 +1,6 @@
-// Recorrido de prueba por la app, como en el celular: Territorios, elegir un territorio, ver todos,
-// trabajarlo, No en casa (lista y mapa) y pantalla completa. Saca fotos de cada paso y avisa si
+// Recorrido de prueba por la app, como en el celular de alguien nuevo: Territorios (con «No en casa»
+// oculta), elegir un territorio, ver todos, mostrar «No en casa» con 3 toques, trabajar el territorio,
+// No en casa (lista y mapa), pantalla completa y volver a ocultarla. Saca fotos de cada paso y avisa si
 // algo no aparece o hay errores de JavaScript.
 //
 // Uso (desde la carpeta del repositorio; necesita Chrome):
@@ -31,12 +32,17 @@ const revisar = (ok, texto) => {
   if (!ok) fallas.push(texto);
 };
 let paso = 0;
+const seVe = (selector) => ch.ev(`!!document.querySelector(${JSON.stringify(selector)})?.offsetHeight`);
+const NO_EN_CASA = '.tabbar-item[data-section="no-en-casa"]';
+const TERRITORIOS = '.tabbar-item[data-section="territorios"]';
 const foto = (nombre) => ch.foto(join(carpeta, `${++paso}-${nombre}.png`));
 
 try {
   await ch.ir(srv.url);
   revisar(await ch.ev('document.body.dataset.section') === 'territorios', 'la app empieza en Territorios');
   revisar(await ch.ev('!!document.querySelector(".tabbar")?.offsetHeight'), 'se ve la barra de abajo');
+  revisar(!(await seVe(NO_EN_CASA)), 'al empezar no se ve «No en casa»');
+  revisar(!(await seVe('#verCasasBtn')), 'ni «Ver casas»');
   await foto('territorios');
 
   await ch.clic('#terrPickBtn', 400);
@@ -45,11 +51,19 @@ try {
   const alto = await ch.ev('document.querySelector("#terrSel").offsetHeight');
   revisar(alto <= 70, `la tarjeta del territorio ${terr} es compacta (${alto} px)`);
   revisar(await ch.ev('document.querySelector("#terrSel").scrollWidth <= document.querySelector("#terrSel").clientWidth'), 'nada se sale de la tarjeta');
+  revisar(!(await seVe('[data-trabajar]')), 'ni «Trabajar»');
   await foto(`territorio-${terr}`);
 
   await ch.clic('[data-ver-todos]', 1500);
   await foto('todos');
   await ch.clic('#terrMap [aria-label="Ver todo el territorio"]', 1500);
+
+  for (let i = 0; i < 3; i++) await ch.clic(TERRITORIOS, 1200);
+  revisar(!(await seVe(NO_EN_CASA)), '3 toques lentos en Territorios no la muestran');
+  for (let i = 0; i < 3; i++) await ch.clic(TERRITORIOS, 250);
+  revisar(await seVe(NO_EN_CASA) && await seVe('#verCasasBtn') && await seVe('[data-trabajar]'), '3 toques seguidos muestran «No en casa», «Ver casas» y «Trabajar»');
+  revisar(await ch.ev('document.body.dataset.section') === 'territorios', 'y se queda en Territorios');
+  await foto('activada');
 
   await ch.clic('[data-trabajar]', 800);
   if (await ch.ev('document.querySelector("#welcomeDialog")?.open')) {
@@ -69,6 +83,15 @@ try {
   await ch.ev('history.back()');
   await esperar(800);
   revisar(!(await ch.ev('document.body.classList.contains("mapa-completo")')), '«atrás» sale de la pantalla completa');
+
+  await ch.clic('.tab[data-view=settings]', 400);
+  await ch.ev('document.querySelector("#ocultarNoEnCasaBtn").scrollIntoView({ block: "center" })');
+  await foto('ajustes-ocultar');
+  await ch.clic('#ocultarNoEnCasaBtn', 1200);
+  revisar(await ch.ev('document.body.dataset.section') === 'territorios' && !(await seVe(NO_EN_CASA)), 'Ocultar la esconde y vuelve a Territorios');
+  await foto('oculta-de-nuevo');
+  await ch.ir(`${srv.url}?r=1#no-en-casa`);
+  revisar(await ch.ev('document.body.dataset.section') === 'territorios' && !(await seVe(NO_EN_CASA)), 'sigue oculta al volver a abrir, aunque haya un territorio');
 
   revisar(ch.errores.length === 0, `sin errores de JavaScript${ch.errores.length ? `:\n  ${ch.errores.join('\n  ')}` : ''}`);
 } catch (e) {

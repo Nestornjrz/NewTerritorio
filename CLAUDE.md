@@ -17,6 +17,7 @@ PWA para predicar por territorios (territorios nuevos de Los Manantiales): mapa 
 - `js/territorios.js`: la sección «Territorios» (mapa, menú de números, «Ver casas») y la barra de abajo.
 - `imprimir.html` → `js/imprimir.js`: las tarjetas para imprimir, en una página aparte.
 - `js/data.js` (etiquetas, compartir, CSV, exportar e importar), `js/visitas.js` (historial, rondas, casas repetidas), `js/gps.js` (promedio de lecturas) y `js/perimetros.js` (en qué territorio cae un punto): lógica sin navegador, con pruebas en `tests/`.
+- `js/acceso.js`: «No en casa» empieza oculta y se muestra con 3 toques en «Territorios» (`nt.verNoEnCasa`); quién la ve y la cuenta de toques, con pruebas. La aplica `js/territorios.js`.
 - `js/map.js`: piezas comunes de Leaflet (fondos, pines, capas de contornos y manzanas).
 - `js/db.js`: IndexedDB. `js/territorios-data.js`: cantidad de territorios y `CEDIDOS`; se edita a mano.
 - `sw.js`: funcionamiento sin internet, partes del mapa guardadas y archivos recibidos desde WhatsApp.

@@ -15,7 +15,9 @@ import {
 import { fondoMapa, pinIcon, placeMarker, locateControl, perimetrosLayer, perimetroBounds } from './map.js';
 import { revisarPunto, enOtroTerritorio } from './perimetros.js';
 import { OBJETIVO_LECTURAS, nuevaSerie, agregarLectura, promediar, distanciaM } from './gps.js';
-import { initSecciones, seccionActual, actualizarTerritorios, mostrarSeccion } from './territorios.js';
+import {
+  initSecciones, seccionActual, actualizarTerritorios, mostrarSeccion, ocultarNoEnCasa, revisarAccesoConLugares,
+} from './territorios.js';
 import { DISPONIBLES } from './territorios-data.js';
 
 const L = window.L;
@@ -1922,29 +1924,36 @@ async function importFile(file) {
 
 let installPrompt = null;
 
+// La tarjeta está en Ajustes de «No en casa»; el botón, arriba en Territorios, para quien recién empieza.
 function setupInstall() {
+  const ver = (visible) => {
+    $('#installCard').hidden = !visible;
+    $('#installTopBtn').hidden = !visible;
+  };
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   if (standalone) return;
   const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
   if (isIos) {
-    $('#installCard').hidden = false;
-    $('#installText').innerHTML = 'En iPhone: abre esta página en <strong>Safari</strong>, toca <strong>Compartir</strong> (si no lo ves, está dentro de los tres puntos <strong>•••</strong>) y luego <strong>“Agregar a inicio”</strong>.';
+    ver(true);
+    $('#installText').innerHTML = $('#installDialogText').innerHTML = 'En iPhone: abre esta página en <strong>Safari</strong>, toca <strong>Compartir</strong> (si no lo ves, está dentro de los tres puntos <strong>•••</strong>) y luego <strong>“Agregar a inicio”</strong>.';
   }
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     installPrompt = e;
-    $('#installCard').hidden = false;
+    ver(true);
     $('#installText').textContent = 'Instálala para abrirla como una app, sin internet y desde la pantalla de inicio.';
     $('#installBtn').hidden = false;
   });
-  $('#installBtn').addEventListener('click', async () => {
+  const instalar = async () => {
     if (!installPrompt) return;
     installPrompt.prompt();
     await installPrompt.userChoice;
     installPrompt = null;
-    $('#installCard').hidden = true;
-  });
-  window.addEventListener('appinstalled', () => { $('#installCard').hidden = true; });
+    ver(false);
+  };
+  $('#installBtn').addEventListener('click', instalar);
+  $('#installTopBtn').addEventListener('click', () => (isIos ? $('#installDialog').showModal() : instalar()));
+  window.addEventListener('appinstalled', () => ver(false));
 }
 
 async function setupServiceWorker() {
@@ -2029,7 +2038,7 @@ function bindEvents() {
   for (const btn of document.querySelectorAll('[data-close]')) {
     btn.addEventListener('click', () => btn.closest('dialog').close());
   }
-  for (const id of ['#territoryDialog', '#shareDialog', '#tagDialog', '#dupDialog']) closeOnBackdrop($(id));
+  for (const id of ['#territoryDialog', '#shareDialog', '#tagDialog', '#dupDialog', '#installDialog']) closeOnBackdrop($(id));
 
   // Formulario de ubicación
   const placeDialog = $('#placeDialog');
@@ -2113,6 +2122,10 @@ function bindEvents() {
     $('#territoryDialog').close();
   });
   $('#deleteTerritoryBtn').addEventListener('click', deleteTerritory);
+  $('#ocultarNoEnCasaBtn').addEventListener('click', () => {
+    ocultarNoEnCasa();
+    toast('Se ocultó «No en casa». Tus casas siguen guardadas.', 4000);
+  });
 
   // Bienvenida (no se puede cerrar sin completar)
   const welcome = $('#welcomeDialog');
@@ -2229,6 +2242,7 @@ async function init() {
   } catch (e) {
     toast(`Error al abrir los datos: ${e.message}`, 8000);
   }
+  revisarAccesoConLugares(state.places.length);
   applyModo();
   switchView('list');
   render();

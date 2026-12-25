@@ -5,10 +5,12 @@ import { PERIMETROS, LIMITE, TOLERANCIA, centro, territorioEn, distanciaBorde } 
 import { fondoMapa, locateControl, manzanasLayer, placeMarker } from './map.js';
 import { pendientesPorTerritorio } from './visitas.js';
 import { MANZANAS } from './manzanas-data.js';
+import { contadorDeToques, noEnCasaVisible } from './acceso.js';
 
 const $ = (sel) => document.querySelector(sel);
 const SECCIONES = ['territorios', 'no-en-casa'];
 const CLAVE_SECCION = 'nt.seccion';
+const CLAVE_NO_EN_CASA = 'nt.verNoEnCasa'; // '1' visible, '0' oculta; sin valor, todavía no se eligió
 
 const COLOR = '#1f5f8b';
 const COLOR_ELEGIDO = '#e07a10';
@@ -32,11 +34,39 @@ let app = {
   irACasa: () => {},           // verla en "No en casa", en su territorio
 };
 
+// «No en casa» empieza oculta (ver acceso.js): sin su botón, sin «Trabajar» y sin «Ver casas».
+let conNoEnCasa = false;
+
+function mostrarNoEnCasa(visible) {
+  conNoEnCasa = visible;
+  localStorage.setItem(CLAVE_NO_EN_CASA, visible ? '1' : '0');
+  if (!visible && verCasas) alternarCasas();
+  aplicarNoEnCasa();
+}
+
+function aplicarNoEnCasa() {
+  document.querySelector('.tabbar-item[data-section="no-en-casa"]').hidden = !conNoEnCasa;
+  if (botonCasas) botonCasas.hidden = !conNoEnCasa;
+  renderElegido();
+}
+
+// Desde Ajustes. Los datos no se tocan.
+export function ocultarNoEnCasa() {
+  mostrarNoEnCasa(false);
+  mostrarSeccion('territorios');
+}
+
+// Con los datos ya cargados: quien tiene casas guardadas la ve, aunque no haya elegido territorio.
+export function revisarAccesoConLugares(lugares) {
+  if (!conNoEnCasa && noEnCasaVisible({ guardado: localStorage.getItem(CLAVE_NO_EN_CASA), lugares })) mostrarNoEnCasa(true);
+}
+
 export function seccionActual() {
   return seccion;
 }
 
 function seccionInicial() {
+  if (!conNoEnCasa) return 'territorios';
   // Un archivo recibido desde WhatsApp se importa en "No en casa".
   if (new URLSearchParams(location.search).has('compartido')) return 'no-en-casa';
   const desdeEnlace = location.hash.slice(1);
@@ -48,7 +78,7 @@ function seccionInicial() {
 }
 
 export function mostrarSeccion(nueva) {
-  if (!SECCIONES.includes(nueva)) return;
+  if (!SECCIONES.includes(nueva) || (nueva === 'no-en-casa' && !conNoEnCasa)) return;
   const cambio = nueva !== seccion;
   seccion = nueva;
   for (const s of SECCIONES) $(`#sec-${s}`).hidden = s !== nueva;
@@ -118,7 +148,7 @@ function renderElegido() {
         <strong><span class="largo">Territorio</span><span class="corto">Terr.</span> ${elegido}</strong>
         ${t?.cedido ? '<span class="terr-cedido">Cedido</span>' : `<span>${datos}</span>`}
       </button>
-      ${t?.cedido ? '' : `<button class="btn" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir' : 'Trabajar'}</button>`}
+      ${t?.cedido || !conNoEnCasa ? '' : `<button class="btn" type="button" data-trabajar="${elegido}">${esActual ? 'Seguir' : 'Trabajar'}</button>`}
       <button class="btn btn-outline btn-icono" type="button" data-ver-todos aria-label="Ver todos los territorios" title="Ver todos los territorios">${ICONO_TODOS}</button>
       <a class="btn btn-outline btn-icono" href="imprimir.html?t=${elegido}" target="_blank" rel="noopener" aria-label="Imprimir tarjeta" title="Imprimir tarjeta">${ICONO_IMPRIMIR}</a>
       <button class="icon-btn" type="button" data-cerrar aria-label="Cerrar">✕</button>
@@ -168,6 +198,7 @@ function controlCasas() {
       botonCasas = L.DomUtil.create('button', 'map-btn map-btn-texto map-btn-icono');
       botonCasas.type = 'button';
       botonCasas.id = 'verCasasBtn';
+      botonCasas.hidden = !conNoEnCasa;
       botonCasas.setAttribute('aria-pressed', 'false');
       botonCasas.innerHTML = `${ICONO_CASA}<span>Ver casas</span>`;
       L.DomEvent.disableClickPropagation(botonCasas);
@@ -428,6 +459,12 @@ export function initSecciones(callback, funciones = {}) {
   for (const b of document.querySelectorAll('.tabbar-item')) {
     b.addEventListener('click', () => mostrarSeccion(b.dataset.section));
   }
+  const toque = contadorDeToques();
+  document.querySelector('.tabbar-item[data-section="territorios"]').addEventListener('click', (e) => {
+    if (conNoEnCasa || !toque(e.timeStamp)) return;
+    mostrarNoEnCasa(true);
+    app.avisar('Se activó «No en casa».');
+  });
   // Menú con los números de los territorios (como el de "No en casa").
   const menu = $('#terrPickDialog');
   $('#terrPickBtn').addEventListener('click', () => {
@@ -472,6 +509,15 @@ export function initSecciones(callback, funciones = {}) {
     app.elegir(btn.dataset.trabajar);
     mostrarSeccion('no-en-casa');
   });
+
+  // Un archivo recibido desde WhatsApp se importa en "No en casa": hay que mostrarla.
+  const recibido = new URLSearchParams(location.search).has('compartido');
+  if (recibido || noEnCasaVisible({
+    guardado: localStorage.getItem(CLAVE_NO_EN_CASA),
+    territorio: app.actual(),
+    nombre: localStorage.getItem('nt.publisherName'),
+  })) mostrarNoEnCasa(true);
+  else aplicarNoEnCasa();
 
   seccion = seccionInicial();
   mostrarSeccion(seccion);

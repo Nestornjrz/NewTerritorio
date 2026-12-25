@@ -770,7 +770,22 @@ dialog .toast { bottom: calc(86px + var(--safe-bottom)); }
 .tabbar-item[aria-selected="true"] { color: var(--primary); font-weight: 600; }
 .tabbar-item[aria-selected="true"] .ic-shape { fill: currentColor; fill-opacity: 0.2; }
 
+/* Tres toques seguidos en «Territorios» muestran «No en casa»: que el iPhone no los tome como zoom. */
+.tabbar-item { touch-action: manipulation; }
+
 /* ---------- Territorios ---------- */
+
+.install-top {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 12px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+}
 
 .topbar-title {
   margin: 0;

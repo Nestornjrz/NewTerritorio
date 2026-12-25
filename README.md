@@ -12,7 +12,7 @@ Es una app aparte de [Ubicaciones de Territorio](https://github.com/Nestornjrz/u
 
 ## Secciones
 
-La barra de abajo tiene dos botones:
+La barra de abajo tiene dos botones, pero al principio solo se ve el primero (ver [Mostrar «No en casa»](#mostrar-no-en-casa)):
 
 - **Territorios** (la primera): el mapa con los 86 territorios, a pantalla completa.
   - El botón de arriba (**Elegir territorio** o **Territorio 42**) abre el menú con los 86 números, como el de «No en casa». Muestra cuántos lugares tiene guardados cada uno.
@@ -23,6 +23,15 @@ La barra de abajo tiene dos botones:
   - El territorio que se está trabajando se ve en azul fuerte.
   - Si todavía no se eligió un territorio, la app siempre abre aquí.
 - **No en casa:** las ubicaciones del territorio elegido, con su lista, mapa y ajustes.
+
+### Mostrar «No en casa»
+
+Quien abre la app por primera vez ve solo **Territorios**, para aprender primero a usar el mapa. No aparecen el botón **No en casa**, ni **Trabajar**, ni **Ver casas**.
+
+- **Mostrarla:** tocar 3 veces seguidas el botón **Territorios** de la barra de abajo, con 1 segundo como máximo entre un toque y el siguiente. La app avisa **Se activó «No en casa»** y queda guardado en ese celular.
+- **Se muestra sola** a quien ya la usaba (tiene un territorio, su nombre o casas guardadas) y al recibir un archivo compartido desde WhatsApp en Android.
+- **Ocultarla:** **Ajustes → Ocultar «No en casa»**. No se borra nada.
+- En iPhone hay que hacerlo en la app ya instalada: lo que se guarda en Safari no pasa a la app de la pantalla de inicio.
 
 ### Tarjetas para imprimir
 
@@ -150,8 +159,8 @@ El archivo está en la versión 3 (con los cierres de ronda). Todos deben tener 
 
 ## Instalar en el celular
 
-- **Android (Chrome):** abre el enlace y toca **Instalar**. Si no aparece, usa el menú ⋮ → *Agregar a la pantalla principal*.
-- **iPhone (Safari):** abre el enlace, toca **Compartir** (si no lo ves, está dentro de los tres puntos •••) y luego **Agregar a inicio**.
+- **Android (Chrome):** abre el enlace y toca **Instalar** (también está arriba, en **Territorios**). Si no aparece, usa el menú ⋮ → *Agregar a la pantalla principal*.
+- **iPhone (Safari):** abre el enlace, toca **Compartir** (si no lo ves, está dentro de los tres puntos •••) y luego **Agregar a inicio**. El botón **Instalar** de **Territorios** muestra esta ayuda.
 
 ## Recibir un archivo por WhatsApp
 
@@ -182,7 +191,7 @@ python -m http.server 8000
 node --test tests/*.test.mjs
 ```
 
-Recorrido automático en Chrome con el tamaño de un celular (Territorios, elegir territorio, No en casa, mapa, pantalla completa), con fotos de cada paso:
+Recorrido automático en Chrome con el tamaño de un celular (Territorios, elegir territorio, mostrar «No en casa» con 3 toques, mapa, pantalla completa, ocultarla), con fotos de cada paso:
 
 ```sh
 node tools/probar/recorrido.mjs carpeta-de-fotos --ancho 343 --territorio 42
