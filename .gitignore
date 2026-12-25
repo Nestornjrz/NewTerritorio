@@ -4,3 +4,6 @@
 .claude/settings.local.json
 # Salidas de prueba de tools/manzanas.py --prueba
 prueba/
+# Archivos que exporta la app (territorio, respaldo y CSV): llevan direcciones de personas y el repositorio es público
+*-newTerr[!a-z]*
+*-oldTerr[!a-z]*

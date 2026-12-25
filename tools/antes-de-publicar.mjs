@@ -1,7 +1,8 @@
 // Revisión antes de publicar: corre las pruebas y verifica que se subió VERSION en sw.js
 // cuando cambió algún archivo de la app (si no, los celulares no se enteran de la versión nueva).
 // También revisa que los .js, .css y .html de la app estén en la lista SHELL del service worker
-// (si falta uno, la app no funciona sin internet).
+// (si falta uno, la app no funciona sin internet), y que no se suba ningún archivo exportado por
+// la app: llevan direcciones de personas y el repositorio es público.
 //
 // Uso:
 //   node tools/antes-de-publicar.mjs
@@ -71,14 +72,42 @@ function revisarShell() {
   return faltan.length ? `Faltan en la lista SHELL de sw.js (la app no los tendría sin internet): ${faltan.join(', ')}` : null;
 }
 
+// Archivos exportados por la app: por el nombre (…-newTerr.txt, .csv) o, si se renombró, por el contenido.
+function revisarDatosPersonales() {
+  const lista = (...args) => git(...args).split('\0').map((f) => f.trim()).filter(Boolean);
+  const archivos = new Set([
+    ...lista('ls-files', '-z'),
+    ...lista('ls-files', '-z', '--others', '--exclude-standard'),
+  ]);
+  const enCommits = new Set(); // exportados por su contenido, en commits sin subir
+  try {
+    // También los de commits sin subir, aunque después se hayan borrado: quedarían en el historial.
+    const commits = ['log', 'origin/main..HEAD', '--name-only', '--format=', '-z'];
+    for (const f of lista(...commits)) archivos.add(f);
+    for (const f of lista(...commits, '-G^[[:space:]]*[{][[:space:]]*"app"[[:space:]]*:', '--', '*.txt', '*.json')) enCommits.add(f);
+  } catch {
+    // sin origin/main alcanza con los archivos actuales
+  }
+  const exportado = (f) => {
+    if (enCommits.has(f) || /-(new|old)Terr(?![a-z])[^/]*$/i.test(f)) return true;
+    if (!/\.(txt|json)$/i.test(f) || !existsSync(join(RAIZ, f))) return false;
+    return /^\s*\{\s*"app"\s*:/.test(readFileSync(join(RAIZ, f), 'utf8'));
+  };
+  const malos = [...archivos].filter(exportado);
+  return malos.length
+    ? `Hay archivos exportados por la app, con datos de personas, que no se pueden subir (el repositorio es público): ${malos.join(', ')}. ` +
+      'Sácalos de la carpeta y de git; si ya están en un commit sin subir, hay que rehacer ese commit.'
+    : null;
+}
+
 const esHook = process.argv.includes('--hook');
 const comando = esHook ? leerComando() : '';
 if (esHook && !/\bgit(\s+-[Cc]\s+\S+)*\s+(commit|push)\b/.test(comando)) process.exit(0);
 
 if (!existsSync(join(RAIZ, 'sw.js'))) process.exit(0);
-const problemas = [revisarPruebas(), revisarVersion(), revisarShell()].filter(Boolean);
+const problemas = [revisarPruebas(), revisarVersion(), revisarShell(), revisarDatosPersonales()].filter(Boolean);
 if (problemas.length) {
   console.error(`No se puede publicar todavía:\n\n- ${problemas.join('\n\n- ')}`);
   process.exit(2);
 }
-if (!esHook) console.log('Todo en orden: pruebas, VERSION y lista SHELL.');
+if (!esHook) console.log('Todo en orden: pruebas, VERSION, lista SHELL y sin datos de personas.');

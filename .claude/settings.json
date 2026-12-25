@@ -1,4 +1,28 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(node --test tests/*.test.mjs)",
+      "PowerShell(node --test tests/*.test.mjs)",
+      "Bash(node tools/antes-de-publicar.mjs)",
+      "PowerShell(node tools/antes-de-publicar.mjs)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git -C * commit *)",
+      "Bash(git -C * push *)",
+      "PowerShell(git commit *)",
+      "PowerShell(git push *)",
+      "PowerShell(git -C * commit *)",
+      "PowerShell(git -C * push *)"
+    ],
+    "deny": [
+      "Edit(/js/manzanas-data.js)",
+      "Edit(/js/perimetros-data.js)",
+      "Edit(/tarjetas/**)",
+      "Edit(//**/ProyectTeocraticos/ubicacion/**)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

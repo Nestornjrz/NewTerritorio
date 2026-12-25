@@ -9,6 +9,17 @@ PWA para predicar por territorios (territorios nuevos de Los Manantiales): mapa 
 - Si Nestor dice «no cambies nada», solo recomendar. Cambiar únicamente lo que pidió; no tocar lo que ya funciona.
 - Nestor prueba en su celular (343 px de ancho): después de publicar, que cierre y vuelva a abrir la app.
 - No tocar el repositorio vecino `../ubicacion` («Territorio viejo»): es otra app, en el mismo sitio de GitHub Pages.
+- **El repositorio es público: nunca subir datos de casas o personas.** Los archivos que exporta la app (`*-newTerr*`: territorio, respaldo y CSV) llevan direcciones y observaciones. No copiarlos al repositorio, ni sus datos a pruebas, ejemplos, fotos o commits: usar datos inventados.
+
+## Mapa del código
+
+- `index.html` → `js/app.js`: la sección «No en casa» y todos los diálogos. Es el archivo más grande (más de 2.000 líneas): buscar por nombre de función, no leerlo entero. Orden: estado y datos (`loadData`, `putPlaces`), listas (`render…`), modos y vistas (`setModo`, `switchView`), mapa (`showMap`), guardar una casa con GPS (`openPlaceDialog`, `startGps`, `savePlace`), visitas (`saveVisit`), ronda, casas repetidas, etiquetas, compartir y exportar (`shareFile`, `backup`), importar (`importFile`) y arranque (`bindEvents`, `init`).
+- `js/territorios.js`: la sección «Territorios» (mapa, menú de números, «Ver casas») y la barra de abajo.
+- `imprimir.html` → `js/imprimir.js`: las tarjetas para imprimir, en una página aparte.
+- `js/data.js` (etiquetas, compartir, CSV, exportar e importar), `js/visitas.js` (historial, rondas, casas repetidas), `js/gps.js` (promedio de lecturas) y `js/perimetros.js` (en qué territorio cae un punto): lógica sin navegador, con pruebas en `tests/`.
+- `js/map.js`: piezas comunes de Leaflet (fondos, pines, capas de contornos y manzanas).
+- `js/db.js`: IndexedDB. `js/territorios-data.js`: cantidad de territorios y `CEDIDOS`; se edita a mano.
+- `sw.js`: funcionamiento sin internet, partes del mapa guardadas y archivos recibidos desde WhatsApp.
 
 ## Reglas que rompen la app si se olvidan
 
@@ -23,7 +34,7 @@ PWA para predicar por territorios (territorios nuevos de Los Manantiales): mapa 
 - Pruebas: `node --test tests/*.test.mjs` (deben pasar todas).
 - En el navegador, tamaño celular: `node tools/probar/recorrido.mjs [carpeta]` (recorre la app, saca fotos y avisa errores). Para pruebas puntuales, `tools/probar/cdp.mjs` tiene `servidor()` y `abrirChrome()`.
 - Mirar las fotos antes de decir que algo funciona.
-- `node tools/antes-de-publicar.mjs` revisa pruebas, `VERSION` y `SHELL`. Corre solo como hook antes de cada `git commit`/`git push` (`.claude/settings.json`) y bloquea si algo falla.
+- `node tools/antes-de-publicar.mjs` revisa pruebas, `VERSION`, `SHELL` y que no haya archivos exportados por la app. Corre solo como hook antes de cada `git commit`/`git push` (`.claude/settings.json`) y bloquea si algo falla.
 
 ## Herramientas
 
