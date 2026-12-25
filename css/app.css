@@ -619,6 +619,29 @@ legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
 }
 .map-btn-icono { display: flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; }
 
+.map-btn[aria-pressed="true"] { background: #1a73e8; color: #fff; }
+
+/* "Ver casas" en Territorios: de lejos, cuántos «No en casa» pendientes tiene cada territorio */
+.terr-casas span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2.5px solid #fff;
+  border-radius: 50%;
+  background: #d98b00;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+/* Datos de la casa tocada, en la tarjeta de abajo */
+.terr-casa p { margin: 4px 0; }
+.terr-casa-head { display: flex; align-items: center; justify-content: space-between; }
+.terr-casa-head .icon-btn { width: 40px; height: 32px; margin-right: -4px; color: var(--muted); }
+.terr-casa-otro { color: var(--danger); font-weight: 700; }
+.terr-casa .btn { margin-top: 6px; }
+
 /* Fondo del mapa: Calles · Satélite · Blanco */
 .map-fondos {
   display: flex;

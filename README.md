@@ -17,6 +17,7 @@ La barra de abajo tiene dos botones:
 - **Territorios** (la primera): el mapa con los 86 territorios, a pantalla completa.
   - El botón de arriba (**Elegir territorio** o **Territorio 42**) abre el menú con los 86 números, como el de «No en casa». Muestra cuántos lugares tiene guardados cada uno.
   - Al tocar un territorio en el mapa o en el menú, se resalta en naranja y aparece una tarjeta compacta sobre el mapa, en una sola fila: el número y sus manzanas, **Trabajar** (o **Seguir**, si es el que ya se trabaja), **Ver todos los territorios** (el ícono del mapa: aleja el mapa para ver todo Los Manantiales), **Imprimir** (el ícono de la impresora) y la ✕, que la cierra para ver el mapa entero. En pantallas angostas el número aparece como «Terr. 42».
+  - **Ver casas** (apagado al abrir la app) muestra los «No en casa» pendientes de todos los territorios guardados en el celular: de lejos, un número por territorio; de cerca, un punto por casa. Al tocar un punto se ven sus datos, un aviso si en el mapa cae en otro territorio, y el botón para ir a su territorio.
   - **Ver todo el territorio:** el botón del mapa debajo de «¿Dónde estoy?» (o tocar el número en la tarjeta) encuadra el territorio elegido para ver todas sus manzanas.
   - **¿Dónde estoy?** usa el GPS, marca tu posición y elige el territorio donde estás.
   - El territorio que se está trabajando se ve en azul fuerte.

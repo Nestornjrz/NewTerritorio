@@ -203,8 +203,9 @@ export function pinIcon(color = '#1f5f8b') {
   });
 }
 
-export function placeMarker(lat, lng, color) {
+export function placeMarker(lat, lng, color, pane) {
   return L.circleMarker([lat, lng], {
+    ...(pane ? { pane } : {}),
     radius: 10,
     color: '#ffffff',
     weight: 2.5,

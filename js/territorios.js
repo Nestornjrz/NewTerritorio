@@ -1,8 +1,9 @@
 // Sección "Territorios" (la primera de la app) y barra inferior para cambiar entre secciones.
 // Se elige el territorio en el mapa, en la grilla o con el GPS, y desde ahí se va a trabajarlo.
 import { TERRITORIOS, CEDIDOS, DISPONIBLES, territorio, numeroCorto } from './territorios-data.js';
-import { PERIMETROS, LIMITE, TOLERANCIA, territorioEn, distanciaBorde } from './perimetros.js';
-import { fondoMapa, locateControl, manzanasLayer } from './map.js';
+import { PERIMETROS, LIMITE, TOLERANCIA, centro, territorioEn, distanciaBorde } from './perimetros.js';
+import { fondoMapa, locateControl, manzanasLayer, placeMarker } from './map.js';
+import { pendientesPorTerritorio } from './visitas.js';
 import { MANZANAS } from './manzanas-data.js';
 
 const $ = (sel) => document.querySelector(sel);
@@ -12,6 +13,9 @@ const CLAVE_SECCION = 'nt.seccion';
 const COLOR = '#1f5f8b';
 const COLOR_ELEGIDO = '#e07a10';
 const COLOR_CEDIDO = '#8a949c';
+const COLOR_PENDIENTE = '#d98b00'; // el de la etiqueta «No en casa»
+const PUNTO_NORMAL = { color: '#ffffff', weight: 2.5 };
+const PUNTO_TOCADO = { color: '#1c2630', weight: 4 };
 
 /* ---------- Secciones (barra inferior) ---------- */
 
@@ -23,6 +27,9 @@ let app = {
   contar: () => new Map(),     // lugares guardados por territorio
   elegir: () => {},            // empezar a trabajar un territorio
   avisar: () => {},            // mensaje breve en pantalla
+  pendientes: () => [],        // «No en casa» pendientes de todos los territorios
+  fichaCasa: () => '',         // datos de una casa, para mostrar al tocarla
+  irACasa: () => {},           // verla en "No en casa", en su territorio
 };
 
 export function seccionActual() {
@@ -64,6 +71,7 @@ let elegido = '';
 
 function elegirTerritorio(t, { acercar = true } = {}) {
   elegido = t ? String(t) : '';
+  soltarCasa();
   renderGrilla();
   renderElegido();
   pintarMapa();
@@ -83,6 +91,14 @@ function renderElegido() {
   document.querySelector('#terrPickBtn .territory-caption').textContent = elegido ? 'Territorio' : 'Elegir territorio';
   $('#terrPickLabel').textContent = elegido;
   $('#terrPickLabel').hidden = !elegido;
+  if (casaTocada) {
+    const ficha = app.fichaCasa(casaTocada);
+    if (ficha) {
+      caja.innerHTML = ficha;
+      return;
+    }
+    casaTocada = ''; // ya no está
+  }
   if (!elegido) {
     caja.innerHTML = '<p class="terr-sel-vacio">Toca un territorio o usa <strong>¿Dónde estoy?</strong></p>';
     return;
@@ -133,6 +149,98 @@ function controlEncuadrar() {
   return new Control();
 }
 
+/* ---------- Casas de todos los territorios ---------- */
+
+// Botón "Ver casas" (apagado al abrir la app): los «No en casa» pendientes de todos los territorios.
+// De lejos, un número por territorio; de cerca, un punto por casa.
+const ZOOM_CASAS = 15;
+let verCasas = false;
+let botonCasas = null;
+let capaCasas = null;
+let casaTocada = ''; // id de la casa cuyos datos se ven en la tarjeta de abajo
+let puntos = new Map(); // id de la casa → su punto en el mapa
+const ICONO_CASA = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+
+function controlCasas() {
+  const Control = L.Control.extend({
+    options: { position: 'topright' }, // a la izquierda taparía territorios al verlos todos
+    onAdd() {
+      botonCasas = L.DomUtil.create('button', 'map-btn map-btn-texto map-btn-icono');
+      botonCasas.type = 'button';
+      botonCasas.id = 'verCasasBtn';
+      botonCasas.setAttribute('aria-pressed', 'false');
+      botonCasas.innerHTML = `${ICONO_CASA}<span>Ver casas</span>`;
+      L.DomEvent.disableClickPropagation(botonCasas);
+      L.DomEvent.on(botonCasas, 'click', (e) => {
+        L.DomEvent.preventDefault(e);
+        alternarCasas();
+      });
+      return botonCasas;
+    },
+  });
+  return new Control();
+}
+
+function soltarCasa() {
+  puntos.get(casaTocada)?.setStyle(PUNTO_NORMAL);
+  casaTocada = '';
+}
+
+// Los datos van en la tarjeta de abajo: en un globo los taparían los botones del mapa.
+function tocarCasa(id) {
+  soltarCasa();
+  casaTocada = id;
+  renderElegido();
+  const punto = puntos.get(id);
+  if (!punto) return;
+  punto.setStyle(PUNTO_TOCADO).bringToFront();
+  mapa.panInside(punto.getLatLng(), { paddingTopLeft: [40, 40], paddingBottomRight: [40, $('#terrSel').offsetHeight + 60] });
+}
+
+function alternarCasas() {
+  const porTerritorio = pendientesPorTerritorio(app.pendientes());
+  if (!verCasas && !porTerritorio.size) {
+    app.avisar('No hay «No en casa» pendientes guardados en este celular.');
+    return;
+  }
+  verCasas = !verCasas;
+  soltarCasa();
+  renderElegido();
+  botonCasas.setAttribute('aria-pressed', String(verCasas));
+  pintarCasas();
+  if (!verCasas) return;
+  const n = [...porTerritorio.values()].reduce((a, b) => a + b, 0);
+  const t = porTerritorio.size;
+  app.avisar(`${n} «No en casa» ${n === 1 ? 'pendiente' : 'pendientes'} en ${t} ${t === 1 ? 'territorio' : 'territorios'}`);
+}
+
+function pintarCasas() {
+  capaCasas?.remove();
+  capaCasas = null;
+  puntos = new Map();
+  if (!mapa || !verCasas) return;
+  capaCasas = L.layerGroup();
+  const casas = app.pendientes();
+  if (mapa.getZoom() >= ZOOM_CASAS) {
+    for (const p of casas) {
+      const punto = placeMarker(p.lat, p.lng, COLOR_PENDIENTE, 'casas').on('click', () => tocarCasa(p.id)).addTo(capaCasas);
+      if (p.id === casaTocada) punto.setStyle(PUNTO_TOCADO);
+      puntos.set(p.id, punto);
+    }
+  } else {
+    for (const [t, n] of pendientesPorTerritorio(casas)) {
+      const c = centro(t);
+      if (!c) continue;
+      const texto = `Territorio ${t}: ${n} «No en casa» ${n === 1 ? 'pendiente' : 'pendientes'}`;
+      L.marker(c, {
+        pane: 'casas', title: texto, alt: texto,
+        icon: L.divIcon({ className: 'terr-casas', html: `<span>${n}</span>`, iconSize: [32, 32] }),
+      }).on('click', () => elegirTerritorio(t)).addTo(capaCasas);
+    }
+  }
+  capaCasas.addTo(mapa);
+}
+
 /* ---------- Grilla de territorios ---------- */
 
 function renderGrilla() {
@@ -181,6 +289,15 @@ function crearMapa() {
   fondoMapa(mapa, (m) => app.avisar(m));
   locateControl(dondeEstoy, { texto: '¿Dónde estoy?', position: 'topleft' }).addTo(mapa);
   controlEncuadrar().addTo(mapa);
+  controlCasas().addTo(mapa);
+  // Panel propio: el territorio elegido se trae al frente y taparía las casas.
+  mapa.createPane('casas').style.zIndex = 620;
+  let cerca = null;
+  mapa.on('zoomend', () => {
+    const ahora = mapa.getZoom() >= ZOOM_CASAS;
+    if (ahora !== cerca) pintarCasas(); // solo al pasar de números a puntos, o al revés
+    cerca = ahora;
+  });
 
   // Los números se ocultan de lejos: con 86 territorios no se leerían.
   const etiquetas = () => mapa.getContainer().classList.toggle('sin-etiquetas', mapa.getZoom() < 15);
@@ -242,6 +359,7 @@ function mostrarTerritorios() {
   renderGrilla();
   renderElegido();
   pintarMapa();
+  pintarCasas(); // pudieron cambiar mientras se estaba en "No en casa"
   // El mapa estaba oculto: hay que volver a medirlo.
   requestAnimationFrame(() => {
     mapa.invalidateSize();
@@ -327,6 +445,16 @@ export function initSecciones(callback, funciones = {}) {
     elegirTerritorio(btn.dataset.terr);
   });
   $('#terrSel').addEventListener('click', (e) => {
+    const casa = e.target.closest('[data-ir-casa]');
+    if (casa) {
+      app.irACasa(casa.dataset.irCasa);
+      return;
+    }
+    if (e.target.closest('[data-cerrar-casa]')) {
+      soltarCasa();
+      renderElegido();
+      return;
+    }
     if (e.target.closest('[data-cerrar]')) {
       elegirTerritorio('');
       return;
@@ -355,5 +483,6 @@ export function actualizarTerritorios() {
     renderGrilla();
     renderElegido();
     pintarMapa();
+    pintarCasas();
   }
 }
